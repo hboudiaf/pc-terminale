@@ -1,88 +1,251 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quiz — Chapitre 7 : Sens d&#x27;évolution spontanée – les piles</title>
-<style>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz — Chapitre 7 : Sens d&#x27;évolution spontanée – les piles</title><style>
 :root{--fonce:#182c54;--clair:#dbe2ee;--fond:#f7f7f5;--ok:#1f7a4d;--ko:#a32828}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fond);color:#1d1d1d;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;font-size:18px;line-height:1.5}
-main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
-header{border-bottom:2px solid var(--fonce);margin-bottom:18px;padding-bottom:10px}
+main{max-width:780px;margin:0 auto;padding:18px 14px 60px}
+header{border-bottom:2px solid var(--fonce);margin-bottom:14px;padding-bottom:10px}
 .surtitre{font-variant:small-caps;letter-spacing:.08em;color:#666;font-size:15px}
-h1{color:var(--fonce);font-weight:normal;font-size:30px;margin:4px 0}
+h1{color:var(--fonce);font-weight:normal;font-size:29px;margin:4px 0}
 .score{font-variant:small-caps;letter-spacing:.05em;color:var(--fonce);font-size:16px}
+.barre{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.barre button,.barre a{font:inherit;font-size:15px;background:#fff;color:var(--fonce);border:1px solid #c3cad8;border-radius:16px;padding:4px 12px;cursor:pointer;text-decoration:none}
+.barre button.actif{background:var(--fonce);color:#fff;border-color:var(--fonce)}
+.etiq{font-size:14px;color:#666;align-self:center;margin-right:2px}
 .q{background:#fff;border-left:3px solid var(--clair);padding:14px 16px;margin:16px 0;border-radius:2px}
 .q.ok{border-left-color:var(--ok)}.q.ko{border-left-color:var(--ko)}
-.num{font-variant:small-caps;color:var(--fonce);letter-spacing:.06em}
+.num{font-variant:small-caps;color:var(--fonce);letter-spacing:.05em;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.niv{color:#b07a00;letter-spacing:0;font-variant:normal;font-size:15px}.niv .vide{color:#ddd}
 .enonce{margin:4px 0 10px}
+svg.fig{width:100%;height:auto;background:#fff;margin:4px 0 8px}
+svg .grille{stroke:#e3e6ec;stroke-width:1}svg .axe{stroke:#333;stroke-width:1.4}
+svg .courbe{fill:none;stroke:#1f4e9a;stroke-width:2.4}svg .tir{fill:none;stroke:#b33;stroke-width:1.4;stroke-dasharray:6 4}
+svg .pt{fill:#1f4e9a}svg text{font-family:Georgia,serif}svg .gr{font-size:15px;fill:#444}svg .lab{font-size:16px;fill:#182c54;font-style:italic}
 button.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;background:#fff;border:1px solid #c9ced8;border-radius:4px;padding:10px 12px;margin:6px 0;cursor:pointer;color:inherit}
 button.opt:hover:not(:disabled){border-color:var(--fonce);background:#f1f4f9}
-button.opt:disabled{cursor:default}
+button.opt:disabled{cursor:default}button.opt.choix{border-color:var(--fonce);background:#eef1f7}
 button.opt.bonne{border-color:var(--ok);background:#e6f3ec;font-weight:bold}
 button.opt.fausse{border-color:var(--ko);background:#f7e4e4;text-decoration:line-through}
+.saisie input{font:inherit;font-size:18px;width:11em;padding:7px 9px;border:1px solid #aab2c2;border-radius:4px}
+.saisie .unite{color:var(--fonce)}
+button.val{font:inherit;font-size:16px;background:var(--fonce);color:#fff;border:0;border-radius:4px;padding:8px 14px;cursor:pointer;margin-left:4px}
+button.val:disabled{opacity:.5;cursor:default}
+.aide{font-size:13px;color:#888;margin-top:4px}.err{color:var(--ko)}.sol{margin-top:6px;font-size:16px}
+ol.ordre{padding-left:24px}ol.ordre li{background:#f4f6fa;border:1px solid #d7dce6;border-radius:4px;margin:6px 0;padding:6px 8px}
+ol.ordre li>div{display:flex;align-items:center;gap:8px}ol.ordre li span.tx{flex:1}ol.ordre li span.fl{display:flex;flex-direction:column;gap:3px}ol.ordre li span.fl button{font-size:15px;padding:2px 9px;border:1px solid #c3cad8;background:#fff;border-radius:3px;cursor:pointer}
 .expl{display:none;margin-top:8px;font-size:16px;color:#333}
 .q.ok .expl,.q.ko .expl{display:block}
 .verdict{font-weight:bold}.q.ok .verdict{color:var(--ok)}.q.ko .verdict{color:var(--ko)}
+.cible{color:#7a2a2a}.q.ok .cible{color:#8a6000}
 #bilan{display:none;background:#fff;border-top:2px solid var(--fonce);border-bottom:1px solid var(--fonce);padding:16px;margin-top:24px;text-align:center}
-#bilan .gros{font-size:34px;color:var(--fonce)}
+#bilan .gros{font-size:34px;color:var(--fonce)}.petit{font-size:14px;color:#777}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.actions a,.actions button{font:inherit;font-size:16px;color:#fff;background:var(--fonce);border:0;border-radius:4px;padding:9px 16px;text-decoration:none;cursor:pointer}
+.actions a,.actions button,#terminer{font:inherit;font-size:16px;color:#fff;background:var(--fonce);border:0;border-radius:4px;padding:9px 16px;text-decoration:none;cursor:pointer}
 .actions a.sec{background:#fff;color:var(--fonce);border:1px solid var(--fonce)}
+#terminer{display:none;margin:10px auto;}
+.info{color:#555;font-size:16px}
 footer{margin-top:34px;font-size:14px;color:#777;text-align:center}
-ul.chap{list-style:none;padding:0}ul.chap li{margin:0}
-ul.chap a{display:flex;gap:14px;padding:10px 6px;border-bottom:1px solid var(--clair);color:inherit;text-decoration:none}
-ul.chap a:hover{background:#fff}ul.chap .n{color:var(--fonce);min-width:2em;text-align:right}
+ul.chap{list-style:none;padding:0}
+ul.chap a{display:flex;gap:14px;padding:10px 6px;border-bottom:1px solid var(--clair);color:inherit;text-decoration:none;align-items:center}
+ul.chap a:hover{background:#fff}ul.chap .n{color:var(--fonce);min-width:2em;text-align:right}ul.chap .pc{margin-left:auto;font-size:14px;color:var(--ok);white-space:nowrap}
 h2{font-variant:small-caps;letter-spacing:.06em;color:var(--fonce);font-weight:normal;font-size:20px;border-bottom:1px solid var(--fonce);margin-top:26px}
 </style></head><body><main>
 <header><div class="surtitre">Physique-Chimie Terminale · Quiz du chapitre 7</div>
-<h1>Sens d&#x27;évolution spontanée – les piles</h1>
-<div class="score" id="score"></div></header>
-<p>Clique sur une réponse : la correction s'affiche aussitôt. L'ordre des réponses change à chaque essai.</p>
+<h1>Sens d&#x27;évolution spontanée – les piles</h1><div class="score" id="score"></div></header>
+<div class="barre"><span class="etiq">Mode :</span><button data-mode="train" class="actif">Entraînement</button><button data-mode="exam">Examen (corrigé à la fin, chronométré)</button></div>
+<div class="barre"><span class="etiq">Niveau :</span><button data-niv="tous" class="actif">Tout (15)</button><button data-niv="1">★ Réflexes</button><button data-niv="2">★★ Application</button><button data-niv="3">★★★ Type bac</button><button data-niv="rates">Revoir mes erreurs</button></div>
+<p class="info">Les valeurs numériques changent à chaque essai. Votre progression reste enregistrée sur cet appareil uniquement.</p>
 <div id="questions"></div>
-<div id="bilan"><div>Ton score</div><div class="gros" id="note"></div><p id="conseil"></p>
-<div class="actions"><button onclick="afficher();window.scrollTo(0,0)">Recommencer</button><a class="sec" href="ch06.html">← Chapitre 6</a><a class="sec" href="index.html">Tous les chapitres</a><a class="sec" href="ch08.html">Chapitre 8 →</a></div></div>
-<footer>Quiz associé au livre « Physique-Chimie Terminale spécialité — Formulaire &amp; fiches réflexes ».</footer>
-</main>
-<script>const DATA=[{"q": "Le quotient de réaction Q_r d'une transformation…", "o": ["est toujours égal à K", "tend vers K au cours de l'évolution spontanée", "est toujours nul", "est indépendant des concentrations"], "c": 1, "e": "Le système évolue spontanément de façon que Q_r tende vers K."}, {"q": "Si Q_r,i < K, le système évolue…", "o": ["dans le sens inverse", "dans le sens direct", "il n'évolue pas", "dans les deux sens"], "c": 1, "e": "Q_r augmente jusqu'à K : formation des produits."}, {"q": "Dans l'expression de Q_r, on n'écrit pas…", "o": ["les ions", "le solvant et les solides", "les produits", "les réactifs"], "c": 1, "e": "L'eau solvant et les solides ont une activité égale à 1."}, {"q": "Dans une pile, l'anode est l'électrode où se produit…", "o": ["une réduction", "une oxydation", "un dépôt de métal toujours", "rien"], "c": 1, "e": "Anode = oxydation (pôle − d'une pile)."}, {"q": "Le pont salin d'une pile sert à…", "o": ["fournir des électrons", "assurer la neutralité électrique et fermer le circuit", "augmenter la tension", "stocker l'énergie"], "c": 1, "e": "Les ions y circulent ; les électrons circulent dans les fils."}, {"q": "Dans le circuit extérieur d'une pile, les électrons vont…", "o": ["du pôle + vers le pôle −", "du pôle − vers le pôle +", "dans les deux sens", "à travers le pont salin"], "c": 1, "e": "Ils partent de l'anode (−) vers la cathode (+)."}, {"q": "La capacité électrique d'une pile est…", "o": ["Q = n(e⁻) × F", "Q = U × I", "Q = I / t", "Q = F / n"], "c": 0, "e": "Q = n(e⁻) F = I Δt, avec F ≈ 96 500 C·mol⁻¹."}, {"q": "Quand une pile est usée…", "o": ["Q_r = K", "Q_r = 0", "K = 0", "la tension augmente"], "c": 0, "e": "L'état d'équilibre est atteint : plus d'évolution, plus de courant."}, {"q": "Le Faraday F représente…", "o": ["la charge d'une mole d'électrons", "la tension d'une pile", "une constante d'équilibre", "une intensité"], "c": 0, "e": "F = N_A × e ≈ 96 500 C·mol⁻¹."}, {"q": "Une pile débite 0,20 A pendant 1 h. La charge débitée vaut…", "o": ["0,20 C", "12 C", "720 C", "7 200 C"], "c": 2, "e": "Q = I Δt = 0,20 × 3600 = 720 C."}];
-const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-let repondu=0,juste=0;
-function afficher(){
-  const zone=document.getElementById('questions');zone.innerHTML='';repondu=0;juste=0;
-  document.getElementById('bilan').style.display='none';maj();
-  DATA.forEach((q,i)=>{
-    const d=document.createElement('div');d.className='q';
-    d.innerHTML='<div class="num">Question '+(i+1)+'</div><div class="enonce"></div>';
-    d.querySelector('.enonce').textContent=q.q;
-    melange(q.o.map((t,k)=>({t,k}))).forEach(o=>{
-      const b=document.createElement('button');b.className='opt';b.textContent=o.t;
-      b.onclick=()=>{
-        if(d.dataset.fait)return;d.dataset.fait=1;repondu++;
-        const bon=o.k===q.c;if(bon)juste++;
-        d.classList.add(bon?'ok':'ko');
-        d.querySelectorAll('button.opt').forEach(x=>{x.disabled=true;});
-        b.classList.add(bon?'bonne':'fausse');
-        if(!bon)[...d.querySelectorAll('button.opt')].find(x=>x.textContent===q.o[q.c]).classList.add('bonne');
-        maj();
-      };
+<div style="text-align:center"><button id="terminer">Terminer et voir le corrigé</button></div>
+<div id="bilan"><div>Votre score</div><div class="gros" id="note"></div><p id="conseil"></p>
+<div class="actions"><button id="recommencer">Recommencer (nouvelles valeurs)</button><a class="sec" href="ch06.html">← Chapitre 6</a><a class="sec" href="index.html">Tous les chapitres</a><a class="sec" href="ch08.html">Chapitre 8 →</a></div></div>
+<footer>Quiz associé au livre « Physique-Chimie Terminale spécialité — Formulaire &amp; fiches réflexes » — Hamid BOUDIAF.</footer>
+</main><script>const CHAP="ch07";const DATA=[{"t": "qcm", "n": 1, "q": "Au cours d'une évolution spontanée, le quotient de réaction Q<sub>r</sub>…", "o": [{"t": "tend vers la constante d'équilibre K"}, {"t": "reste égal à K", "f": "Q<sub>r</sub> n'est égal à K qu'à l'équilibre."}, {"t": "tend vers 0", "f": "Q<sub>r</sub> évolue vers K, pas vers 0."}, {"t": "ne dépend pas des concentrations", "f": "Q<sub>r</sub> est calculé à partir des concentrations."}], "e": "Critère d'évolution spontanée : Q<sub>r</sub> → K."}, {"t": "qcm", "n": 1, "q": "Si Q<sub>r,i</sub> < K, le système évolue…", "o": [{"t": "dans le sens direct"}, {"t": "dans le sens inverse", "f": "C'est le cas si Q<sub>r,i</sub> > K."}, {"t": "pas du tout", "f": "Il n'évolue pas si Q<sub>r,i</sub> = K."}, {"t": "dans les deux sens alternativement", "f": "L'évolution spontanée a un sens bien défini."}], "e": "Q<sub>r</sub> doit augmenter vers K : formation des produits."}, {"t": "qcm", "n": 1, "q": "Dans l'expression de Q<sub>r</sub>, on n'écrit pas…", "o": [{"t": "le solvant (eau) et les solides"}, {"t": "les ions", "f": "Les ions dissous apparaissent dans Q<sub>r</sub>."}, {"t": "les produits", "f": "Ils sont au numérateur."}, {"t": "les réactifs dissous", "f": "Ils sont au dénominateur."}], "e": "Le solvant et les solides ont une activité égale à 1."}, {"t": "qcm", "n": 1, "q": "Dans une pile, l'anode est l'électrode où se produit…", "o": [{"t": "une oxydation"}, {"t": "une réduction", "f": "La réduction a lieu à la cathode."}, {"t": "toujours un dépôt de métal", "f": "Un dépôt de métal correspond à une réduction (cathode)."}, {"t": "aucune réaction", "f": "Les deux électrodes sont le siège d'une demi-réaction."}], "e": "Anode = oxydation ; dans une pile, c'est le pôle −."}, {"t": "qcm", "n": 1, "q": "Le pont salin d'une pile sert à…", "o": [{"t": "fermer le circuit et assurer l'électroneutralité des solutions grâce aux ions"}, {"t": "faire circuler les électrons", "f": "Les électrons circulent uniquement dans les fils et les électrodes."}, {"t": "augmenter la tension", "f": "Il ne modifie pas la tension à vide."}, {"t": "stocker l'énergie", "f": "L'énergie est stockée sous forme chimique dans les réactifs."}], "e": "Courant dans les fils : électrons ; dans les solutions et le pont : ions."}, {"t": "num", "n": 2, "q": "Pour la réaction Cu²⁺(aq) + Zn(s) → Cu(s) + Zn²⁺(aq), on a [Zn²⁺] = {zn} mol·L⁻¹ et [Cu²⁺] = {cu} mol·L⁻¹. Calculer Q<sub>r</sub>.", "vars": {"zn": [0.05, 0.5, 0.05], "cu": [0.05, 0.5, 0.05]}, "ans": "zn/cu", "unit": "", "e": "Q<sub>r</sub> = [Zn²⁺]/[Cu²⁺] = {zn} / {cu} = {ANS} (les solides n'apparaissent pas).", "pieges": [["cu/zn", "Q<sub>r</sub> = produits / réactifs : [Zn²⁺] au numérateur."], ["zn*cu", "C'est un quotient, pas un produit."]], "cs": 2, "tol": 0.02}, {"t": "qcm", "n": 2, "q": "Pour une pile, Q<sub>r,i</sub> = 2,0 et K = 10³⁷. Que peut-on dire ?", "o": [{"t": "le système évolue dans le sens direct et la pile débite"}, {"t": "le système est à l'équilibre", "f": "Q<sub>r,i</sub> est très différent de K."}, {"t": "le système évolue dans le sens inverse", "f": "Q<sub>r,i</sub> < K : sens direct."}, {"t": "la pile est usée", "f": "Une pile usée a Q<sub>r</sub> = K."}], "e": "Q<sub>r,i</sub> < K ⟹ évolution spontanée dans le sens direct."}, {"t": "num", "n": 2, "q": "Une pile débite un courant d'intensité I = {I} A pendant Δt = {t} h. Calculer la charge électrique débitée (en C).", "vars": {"I": [0.1, 0.5, 0.05], "t": [1, 10, 0.5]}, "ans": "I*t*3600", "unit": "C", "e": "Q = I Δt = {I} × {t} × 3600 s = {ANS} C.", "pieges": [["I*t", "Δt doit être en secondes : 1 h = 3600 s."], ["I*t*60", "1 h = 3600 s, pas 60 s."]], "cs": 2, "tol": 0.02}, {"t": "num", "n": 2, "q": "Une pile débite I = {I} A pendant {t} min. Quelle quantité d'électrons a circulé (en mol) ? (F = 96 500 C·mol⁻¹)", "vars": {"I": [0.1, 1.0, 0.1], "t": [10, 120, 10]}, "ans": "I*t*60/96500", "unit": "mol", "e": "Q = I Δt = {I} × {t} × 60 = {=I*t*60} C ; n(e⁻) = Q/F = {ANS} mol.", "pieges": [["I*t/96500", "Δt doit être converti en secondes (× 60)."], ["I*t*60*96500", "n = Q / F, et non Q × F."]], "cs": 2, "tol": 0.02}, {"t": "num", "n": 2, "q": "Une pile zinc-cuivre débite I = {I} A pendant {t} h. Quelle masse de zinc est consommée (Zn → Zn²⁺ + 2 e⁻, M = 65,4 g·mol⁻¹, F = 96 500 C·mol⁻¹) ?", "vars": {"I": [0.1, 0.5, 0.05], "t": [1, 10, 1]}, "ans": "I*t*3600/(2*96500)*65.4", "unit": "g", "e": "n(e⁻) = I Δt / F = {=I*t*3600/96500} mol ; n(Zn) = n(e⁻)/2 ; m = n(Zn) × M = {ANS} g.", "pieges": [["I*t*3600/96500*65.4", "Un atome de zinc libère 2 électrons : n(Zn) = n(e⁻)/2."], ["I*t*3600*2/96500*65.4", "C'est n(Zn) = n(e⁻) / 2, et non × 2."], ["I*t/(2*96500)*65.4", "Δt doit être en secondes."]], "cs": 2, "tol": 0.02}, {"t": "num", "n": 3, "q": "L'électrode de zinc d'une pile a une masse utile m = {m} g ; elle est le réactif limitant. Calculer la capacité de la pile en A·h (Zn → Zn²⁺ + 2 e⁻, M = 65,4 g·mol⁻¹, F = 96 500 C·mol⁻¹).", "vars": {"m": [1, 10, 0.5]}, "ans": "2*m/65.4*96500/3600", "unit": "A·h", "e": "n(Zn) = {m}/65,4 = {=m/65.4} mol ; n(e⁻) = 2 n(Zn) ; Q<sub>max</sub> = n(e⁻) F = {=2*m/65.4*96500} C ; en A·h : ÷ 3600 = {ANS} A·h.", "pieges": [["m/65.4*96500/3600", "Chaque atome de zinc libère 2 électrons."], ["2*m/65.4*96500", "Vous avez donné la charge en coulombs ; convertissez en A·h (÷ 3600)."]], "cs": 2, "tol": 0.02}, {"t": "ordre", "n": 3, "q": "Remettre dans l'ordre la démarche pour prévoir le fonctionnement d'une pile :", "items": ["Calculer le quotient de réaction initial Q<sub>r,i</sub>", "Comparer Q<sub>r,i</sub> à K", "En déduire le sens d'évolution spontanée", "Identifier l'oxydation (anode) et la réduction (cathode)", "En déduire la polarité des électrodes et le sens du courant"], "e": "Le critère d'évolution donne le sens ; l'électrode où a lieu l'oxydation est le pôle −."}, {"t": "qcm", "n": 3, "q": "Affirmation : « Dans une pile, le courant circule dans le pont salin grâce aux électrons. »", "o": [{"t": "Faux : dans le pont salin et les solutions, le courant est dû au déplacement des ions."}, {"t": "Vrai : les électrons traversent tout le circuit.", "f": "Les électrons ne circulent que dans les conducteurs métalliques."}, {"t": "Faux : aucun courant ne traverse le pont salin.", "f": "Le pont salin fait bien partie du circuit : il est parcouru par un courant ionique."}, {"t": "Vrai : le pont salin est un fil métallique.", "f": "C'est une solution ionique gélifiée, pas un métal."}], "e": "Porteurs de charge : électrons dans les métaux, ions dans les solutions."}, {"t": "qcm", "n": 3, "q": "Pile Zn | Zn²⁺ || Cu²⁺ | Cu ; réaction spontanée : Cu²⁺ + Zn → Cu + Zn²⁺. Le pôle − de la pile est…", "o": [{"t": "l'électrode de zinc"}, {"t": "l'électrode de cuivre", "f": "Le cuivre est le siège de la réduction de Cu²⁺ : c'est la cathode, pôle +."}, {"t": "le pont salin", "f": "Le pont salin n'est pas une électrode."}, {"t": "les deux électrodes alternativement", "f": "La polarité est fixée par le sens d'évolution spontanée."}], "e": "Zn est oxydé (Zn → Zn²⁺ + 2e⁻) : anode, pôle −, d'où partent les électrons."}, {"t": "num", "n": 3, "q": "Une batterie a une capacité de {Q} mA·h. L'appareil qu'elle alimente consomme {I} mA. Pendant combien d'heures peut-il fonctionner ?", "vars": {"Q": [500, 3000, 100], "I": [20, 500, 20]}, "ans": "Q/I", "unit": "h", "e": "Δt = Q / I = {Q} mA·h / {I} mA = {ANS} h.", "pieges": [["I/Q", "Δt = Q / I : une capacité divisée par une intensité donne une durée."], ["Q*I", "Q = I × Δt donc Δt = Q / I."]], "cs": 2, "tol": 0.02}];
+/* Moteur des quiz — Physique-Chimie Terminale (Hamid BOUDIAF)
+   Aucune donnée n'est envoyée : la progression reste dans le navigateur. */
+const H = {ln: Math.log, log10: Math.log10, exp: Math.exp, sqrt: Math.sqrt, pi: Math.PI, pow: Math.pow, abs: Math.abs, sin: Math.sin, cos: Math.cos, tan: Math.tan, atan: Math.atan, min: Math.min, max: Math.max, deg: Math.PI/180};
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sup(s){return String(s).split('').map(c=>SUP[c]||c).join('');}
+function fmt(x, cs){
+  if(!isFinite(x)) return '—';
+  if(x===0) return '0';
+  cs = cs||3;
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if(e>=-2 && e<4){
+    const dec = Math.max(0, cs-1-e);
+    return Number(x).toFixed(dec).replace('.', ',');
+  }
+  let m = x/Math.pow(10,e); let mm = Number(m.toFixed(cs-1));
+  let ee = e; if(Math.abs(mm)>=10){mm=mm/10; ee++;}
+  return mm.toFixed(cs-1).replace('.', ',')+' × 10'+sup(ee);
+}
+function fmtVar(x, step){
+  const d = (String(step).split('.')[1]||'').length;
+  return Number(x).toFixed(d).replace('.', ',');
+}
+function evalExpr(expr, v){
+  const noms = Object.keys(H).concat(Object.keys(v));
+  const vals = Object.values(H).concat(Object.values(v));
+  return Function(...noms, '"use strict";return ('+expr+');')(...vals);
+}
+function tirer(vars){
+  const v = {};
+  for(const [n, s] of Object.entries(vars||{})){
+    const [a, b, st] = s; const k = Math.round((b-a)/st);
+    v[n] = Number((a + st*Math.floor(Math.random()*(k+1))).toFixed(10));
+  }
+  return v;
+}
+function remplir(t, q){
+  if(!t) return '';
+  return t.replace(/\{=([^}|]+)(\|(\d))?\}/g, (m, ex, _, c) => fmt(evalExpr(ex, q._v), c?+c:(q.cs||3)))
+          .replace(/\{ANS\}/g, () => fmt(q._ans, q.cs||2))
+          .replace(/\{(\w+)\}/g, (m, n) => (n in q._v) ? fmtVar(q._v[n], q.vars[n][2]) : m);
+}
+function lireNombre(s){
+  if(!s) return null;
+  s = s.trim().replace(/\s+/g,'').replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => ({'⁻':'-','⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'})[c]).replace(/,/g,'.');
+  s = s.replace(/(?:×|x|X|\*|·)10\^?\(?([+-]?\d+)\)?$/, 'e$1');
+  s = s.replace(/^10\^?\(?([+-]?\d+)\)?$/, '1e$1');
+  if(!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return null;
+  const mant = s.split(/e/i)[0].replace(/^[+-]/,'').replace('.','').replace(/^0+/,'');
+  return {x: parseFloat(s), cs: mant.length || 1};
+}
+/* --------- graphiques SVG --------- */
+function pas(m){const p=Math.pow(10,Math.floor(Math.log10(m/5)));for(const k of [1,2,2.5,5,10]) if(m/(k*p)<=7) return k*p;return 10*p;}
+function graphe(f, v){
+  const W=480, Hh=300, L=58, R=14, T=18, B=46;
+  const xm = evalExpr(f.xmax, v), ym = evalExpr(f.ymax, v), x0 = f.xmin?evalExpr(f.xmin,v):0, y0 = f.ymin?evalExpr(f.ymin,v):0;
+  const X = x => L + (x-x0)/(xm-x0)*(W-L-R), Y = y => Hh-B - (y-y0)/(ym-y0)*(Hh-T-B);
+  let s = `<svg viewBox="0 0 ${W} ${Hh}" class="fig" role="img">`;
+  const sx = f.xstep?evalExpr(f.xstep,v):pas(xm-x0), sy = f.ystep?evalExpr(f.ystep,v):pas(ym-y0);
+  for(let x=Math.ceil(x0/sx)*sx; x<=xm+1e-9; x+=sx){ s+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${Hh-B}" class="grille"/><text x="${X(x)}" y="${Hh-B+17}" class="gr" text-anchor="middle">${fmt(x, 3).replace(/,0+$/,'').replace(/(,\d*?)0+$/,'$1')}</text>`; }
+  for(let y=Math.ceil(y0/sy)*sy; y<=ym+1e-9; y+=sy){ s+=`<line x1="${L}" y1="${Y(y)}" x2="${W-R}" y2="${Y(y)}" class="grille"/><text x="${L-6}" y="${Y(y)+4}" class="gr" text-anchor="end">${fmt(y, 3).replace(/,0+$/,'').replace(/(,\d*?)0+$/,'$1')}</text>`; }
+  s += `<line x1="${L}" y1="${Hh-B}" x2="${W-R}" y2="${Hh-B}" class="axe"/><line x1="${L}" y1="${T}" x2="${L}" y2="${Hh-B}" class="axe"/>`;
+  s += `<text x="${W-R}" y="${Hh-8}" text-anchor="end" class="lab">${f.xl||''}</text><text x="${L+6}" y="${T+12}" class="lab">${f.yl||''}</text>`;
+  const trace = (ex, cls) => { let d=''; const n=300; for(let i=0;i<=n;i++){ const x=x0+(xm-x0)*i/n; let y; try{y=evalExpr(ex, Object.assign({x}, v));}catch(e){continue;} if(!isFinite(y)||y<y0-(ym-y0)*0.05||y>ym+(ym-y0)*0.05){continue;} d+=(d?'L':'M')+X(x).toFixed(1)+','+Y(y).toFixed(1);} return `<path d="${d}" class="${cls}"/>`; };
+  (f.dashed||[]).forEach(ex => s += trace(ex, 'tir'));
+  (f.hl||[]).forEach(ex => { const y=evalExpr(ex,v); s+=`<line x1="${L}" y1="${Y(y)}" x2="${W-R}" y2="${Y(y)}" class="tir"/>`; });
+  (f.vl||[]).forEach(ex => { const x=evalExpr(ex,v); s+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${Hh-B}" class="tir"/>`; });
+  (f.curves||[]).forEach(ex => s += trace(ex, 'courbe'));
+  (f.pts||[]).forEach(p => { const x=evalExpr(p[0],v), y=evalExpr(p[1],v); s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="4" class="pt"/>`; });
+  return s + '</svg>';
+}
+/* --------- état et progression --------- */
+const CLE = 'pcT-' + CHAP;
+function charger(){ try { return JSON.parse(localStorage.getItem(CLE)) || {best:{}, rates:[]}; } catch(e){ return {best:{}, rates:[]}; } }
+function sauver(p){ try { localStorage.setItem(CLE, JSON.stringify(p)); } catch(e){} }
+let prog = charger(), mode = 'train', niveau = 'tous', fini = false, t0 = 0, chrono = null;
+let liste = [], repondu = 0, juste = 0;
+const melange = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
+const etoiles = n => '★'.repeat(n) + '<span class="vide">' + '★'.repeat(3-n) + '</span>';
+const NOMNIV = {1:'Réflexes', 2:'Application', 3:'Type bac'};
+
+function noter(q, d, ok, msg){
+  q._fait = true; q._ok = ok; q._msg = msg; repondu++; if(ok) juste++;
+  if(mode==='train') montrer(q, d);
+  maj();
+}
+function montrer(q, d){
+  d.classList.add(q._ok ? 'ok' : 'ko');
+  const e = d.querySelector('.expl');
+  e.innerHTML = '<span class="verdict">' + (q._ok ? 'Exact.' : 'Non.') + '</span> ' + (q._msg ? '<span class="cible">'+q._msg+'</span> ' : '') + remplir(q.e, q);
+  if(q.t==='qcm') d.querySelectorAll('button.opt').forEach(b => { if(b.dataset.k==='0') b.classList.add('bonne'); else if(b.dataset.choisi) b.classList.add('fausse'); });
+  if(q.t==='num'){ const s = d.querySelector('.sol'); if(s) s.innerHTML = 'Réponse attendue : <strong>' + fmt(q._ans, q.cs||2) + (q.unit?' '+q.unit:'') + '</strong>'; }
+  if(q.t==='ordre'){ const s = d.querySelector('.sol'); if(s) s.innerHTML = 'Ordre correct : ' + q.items.map((x,i)=>'<br>'+(i+1)+'. '+x).join(''); }
+}
+function carte(q, i){
+  q._v = tirer(q.vars); q._fait = false; q._ok = false; q._msg = '';
+  if(q.t==='num') q._ans = evalExpr(q.ans, q._v);
+  const d = document.createElement('div'); d.className = 'q'; d.id = 'q'+q.id;
+  d.innerHTML = `<div class="num">Question ${i+1} <span class="niv" title="${NOMNIV[q.n]}">${etoiles(q.n)} ${NOMNIV[q.n]}</span></div><div class="enonce">${remplir(q.q, q)}</div>` + (q.fig ? graphe(q.fig, q._v) : '');
+  if(q.t==='qcm'){
+    melange(q.o.map((o,k)=>Object.assign({k},o))).forEach(o => {
+      const b = document.createElement('button'); b.className='opt'; b.innerHTML = remplir(o.t, q); b.dataset.k = o.k;
+      b.onclick = () => { if(q._fait) return; b.dataset.choisi = 1; d.querySelectorAll('button.opt').forEach(x=>x.disabled=true); if(mode==='exam') b.classList.add('choix'); noter(q, d, o.k===0, o.k===0 ? '' : remplir(o.f||'', q)); };
       d.appendChild(b);
     });
-    const e=document.createElement('div');e.className='expl';
-    e.innerHTML='<span class="verdict"></span> ';e.appendChild(document.createTextNode(q.e));
-    d.appendChild(e);
-    d.querySelector('.verdict').textContent='';
-    zone.appendChild(d);
-  });
+  } else if(q.t==='num'){
+    const z = document.createElement('div'); z.className='saisie';
+    z.innerHTML = `<input type="text" inputmode="decimal" placeholder="votre réponse" aria-label="réponse"> <span class="unite">${q.unit||''}</span> <button class="val">Valider</button><div class="aide">Écriture acceptée : 2,5 ou 2,5e-3 ou 2,5×10^-3</div><div class="sol"></div>`;
+    const inp = z.querySelector('input'), bt = z.querySelector('button');
+    const valider = () => {
+      if(q._fait) return; const r = lireNombre(inp.value);
+      if(!r){ z.querySelector('.aide').innerHTML = '<span class="err">Nombre non reconnu : écrivez par exemple 2,5e-3.</span>'; return; }
+      inp.disabled = true; bt.disabled = true;
+      const ulp = (x, c) => Math.pow(10, Math.floor(Math.log10(Math.abs(x))) - c + 1);
+      const proche = (a,b) => Math.abs(a-b) <= Math.max((q.tol||0.02)*Math.abs(b), 0.51*ulp(a, r.cs), 0.51*ulp(b, q.cs||2));
+      if(proche(r.x, q._ans)){
+        const cs = q.cs||2; let m = '';
+        if(r.cs !== cs) m = `Valeur juste, mais attention aux chiffres significatifs : ${cs} sont attendus ici (vous en avez donné ${r.cs}).`;
+        noter(q, d, true, m);
+      } else {
+        let m = 'Réponse donnée : ' + fmt(r.x, 3) + (q.unit?' '+q.unit:'') + '.';
+        for(const [ex, msg] of (q.pieges||[])){ let w; try{ w = evalExpr(ex, q._v); }catch(e){ continue; } if(isFinite(w) && proche(r.x, w)){ m += ' ' + remplir(msg, q); break; } }
+        noter(q, d, false, m);
+      }
+    };
+    bt.onclick = valider; inp.onkeydown = e => { if(e.key==='Enter') valider(); };
+    d.appendChild(z);
+  } else if(q.t==='ordre'){
+    const ul = document.createElement('ol'); ul.className='ordre';
+    let ordre = melange(q.items.map((t,k)=>({t,k}))); if(ordre.every((o,i)=>o.k===i)) ordre.reverse();
+    const dessiner = () => { ul.innerHTML=''; ordre.forEach((o,i) => { const li=document.createElement('li'); li.innerHTML=`<div><span class="tx">${o.t}</span><span class="fl"><button aria-label="monter">▲</button><button aria-label="descendre">▼</button></span></div>`; const [h,b]=li.querySelectorAll('button'); h.onclick=()=>{ if(q._fait||i===0) return; [ordre[i-1],ordre[i]]=[ordre[i],ordre[i-1]]; dessiner(); }; b.onclick=()=>{ if(q._fait||i===ordre.length-1) return; [ordre[i+1],ordre[i]]=[ordre[i],ordre[i+1]]; dessiner(); }; ul.appendChild(li); }); };
+    dessiner(); d.appendChild(ul);
+    const z = document.createElement('div'); z.className='saisie'; z.innerHTML = '<button class="val">Valider l\'ordre</button><div class="sol"></div>';
+    z.querySelector('button').onclick = () => { if(q._fait) return; z.querySelector('button').disabled = true; ul.querySelectorAll('button').forEach(b=>b.disabled=true); const ok = ordre.every((o,i)=>o.k===i); noter(q, d, ok, ok ? '' : 'L\'ordre proposé n\'est pas le bon.'); };
+    d.appendChild(z);
+  }
+  const e = document.createElement('div'); e.className='expl'; d.appendChild(e);
+  return d;
+}
+function lancer(){
+  fini = false; repondu = 0; juste = 0; clearInterval(chrono);
+  document.getElementById('bilan').style.display = 'none';
+  liste = DATA.filter(q => niveau==='tous' || (niveau==='rates' ? prog.rates.includes(q.id) : q.n===+niveau));
+  if(niveau==='tous') liste.sort((a,b)=>a.n-b.n);
+  const zone = document.getElementById('questions'); zone.innerHTML = '';
+  if(!liste.length){ zone.innerHTML = '<p class="info">Aucune question à revoir : bravo !</p>'; maj(); return; }
+  liste.forEach((q,i) => zone.appendChild(carte(q, i)));
+  document.getElementById('terminer').style.display = mode==='exam' ? 'inline-block' : 'none';
+  t0 = Date.now(); if(mode==='exam') chrono = setInterval(maj, 1000);
+  maj();
+}
+function terminer(){
+  if(fini) return; fini = true; clearInterval(chrono);
+  liste.forEach(q => { const d = document.getElementById('q'+q.id); if(!q._fait){ q._fait = true; q._ok = false; q._msg = 'Question non traitée.'; } montrer(q, d); d.querySelectorAll('button,input').forEach(x=>x.disabled=true); });
+  bilan();
 }
 function maj(){
-  document.querySelectorAll('.q').forEach(d=>{const v=d.querySelector('.verdict');if(v)v.textContent=d.classList.contains('ok')?'Exact.':(d.classList.contains('ko')?'Non.':'');});
-  document.getElementById('score').textContent=repondu+' / '+DATA.length+' répondues · '+juste+' juste'+(juste>1?'s':'');
-  if(repondu===DATA.length){
-    const b=document.getElementById('bilan');b.style.display='block';
-    document.getElementById('note').textContent=juste+' / '+DATA.length;
-    document.getElementById('conseil').textContent=juste>=9?'Excellent : chapitre maîtrisé.':juste>=7?'Bien : relis les questions manquées dans la fiche réflexes.':juste>=5?'À consolider : reprends les formules et les pièges du chapitre.':'Reprends le chapitre (formules, méthodes), puis refais le quiz.';
-    b.scrollIntoView({behavior:'smooth'});
-  }
+  const s = document.getElementById('score');
+  const t = mode==='exam' ? ' · ⏱ ' + Math.floor((Date.now()-t0)/60000) + ' min ' + String(Math.floor((Date.now()-t0)/1000)%60).padStart(2,'0') + ' s' : '';
+  s.textContent = repondu + ' / ' + liste.length + ' répondues' + (mode==='train' ? ' · ' + juste + ' juste' + (juste>1?'s':'') : '') + t;
+  if(mode==='train' && liste.length && repondu===liste.length && !fini){ fini = true; bilan(); }
 }
-document.addEventListener('DOMContentLoaded',afficher);
-</script>
-</body></html>
+function bilan(){
+  const n = liste.length, j = liste.filter(q=>q._ok).length;
+  liste.forEach(q => { const k = prog.rates.indexOf(q.id); if(q._ok && k>=0) prog.rates.splice(k,1); if(!q._ok && k<0) prog.rates.push(q.id); });
+  if(niveau!=='rates'){ const cle = niveau; const pct = Math.round(100*j/n); if(!(prog.best[cle]>=pct)) prog.best[cle] = pct; }
+  sauver(prog);
+  const b = document.getElementById('bilan'); b.style.display = 'block';
+  document.getElementById('note').textContent = j + ' / ' + n;
+  const parNiv = [1,2,3].map(k => { const l = liste.filter(q=>q.n===k); return l.length ? `${NOMNIV[k]} : ${l.filter(q=>q._ok).length}/${l.length}` : ''; }).filter(Boolean).join(' · ');
+  const r = j/n;
+  document.getElementById('conseil').innerHTML = parNiv + '<br>' + (r>=0.9 ? 'Excellent : chapitre maîtrisé.' : r>=0.7 ? 'Bien. Relisez les explications des questions manquées, puis utilisez « Revoir mes erreurs ».' : r>=0.5 ? 'À consolider : reprenez les formules, les méthodes et les pièges du chapitre dans le livre.' : 'Reprenez le chapitre dans le livre (formules, méthodes), puis refaites le quiz : les valeurs numériques changent à chaque essai.') + (prog.rates.length ? `<br><span class="petit">${prog.rates.length} question(s) à revoir enregistrée(s) sur cet appareil.</span>` : '');
+  b.scrollIntoView({behavior:'smooth'});
+}
+function choisir(groupe, val){
+  if(groupe==='mode') mode = val; else niveau = val;
+  document.querySelectorAll(`[data-${groupe}]`).forEach(b => b.classList.toggle('actif', b.dataset[groupe]===val));
+  lancer(); window.scrollTo(0,0);
+}
+document.addEventListener('DOMContentLoaded', () => {
+  DATA.forEach((q,i) => q.id = i);
+  document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => choisir('mode', b.dataset.mode));
+  document.querySelectorAll('[data-niv]').forEach(b => b.onclick = () => choisir('niv', b.dataset.niv));
+  document.getElementById('terminer').onclick = terminer;
+  document.getElementById('recommencer').onclick = () => { lancer(); window.scrollTo(0,0); };
+  lancer();
+});
+</script></body></html>

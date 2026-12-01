@@ -1,88 +1,251 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quiz — Chapitre 11 : Décrire un mouvement – lois de Newton</title>
-<style>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz — Chapitre 11 : Décrire un mouvement – lois de Newton</title><style>
 :root{--fonce:#182c54;--clair:#dbe2ee;--fond:#f7f7f5;--ok:#1f7a4d;--ko:#a32828}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fond);color:#1d1d1d;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;font-size:18px;line-height:1.5}
-main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
-header{border-bottom:2px solid var(--fonce);margin-bottom:18px;padding-bottom:10px}
+main{max-width:780px;margin:0 auto;padding:18px 14px 60px}
+header{border-bottom:2px solid var(--fonce);margin-bottom:14px;padding-bottom:10px}
 .surtitre{font-variant:small-caps;letter-spacing:.08em;color:#666;font-size:15px}
-h1{color:var(--fonce);font-weight:normal;font-size:30px;margin:4px 0}
+h1{color:var(--fonce);font-weight:normal;font-size:29px;margin:4px 0}
 .score{font-variant:small-caps;letter-spacing:.05em;color:var(--fonce);font-size:16px}
+.barre{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.barre button,.barre a{font:inherit;font-size:15px;background:#fff;color:var(--fonce);border:1px solid #c3cad8;border-radius:16px;padding:4px 12px;cursor:pointer;text-decoration:none}
+.barre button.actif{background:var(--fonce);color:#fff;border-color:var(--fonce)}
+.etiq{font-size:14px;color:#666;align-self:center;margin-right:2px}
 .q{background:#fff;border-left:3px solid var(--clair);padding:14px 16px;margin:16px 0;border-radius:2px}
 .q.ok{border-left-color:var(--ok)}.q.ko{border-left-color:var(--ko)}
-.num{font-variant:small-caps;color:var(--fonce);letter-spacing:.06em}
+.num{font-variant:small-caps;color:var(--fonce);letter-spacing:.05em;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.niv{color:#b07a00;letter-spacing:0;font-variant:normal;font-size:15px}.niv .vide{color:#ddd}
 .enonce{margin:4px 0 10px}
+svg.fig{width:100%;height:auto;background:#fff;margin:4px 0 8px}
+svg .grille{stroke:#e3e6ec;stroke-width:1}svg .axe{stroke:#333;stroke-width:1.4}
+svg .courbe{fill:none;stroke:#1f4e9a;stroke-width:2.4}svg .tir{fill:none;stroke:#b33;stroke-width:1.4;stroke-dasharray:6 4}
+svg .pt{fill:#1f4e9a}svg text{font-family:Georgia,serif}svg .gr{font-size:15px;fill:#444}svg .lab{font-size:16px;fill:#182c54;font-style:italic}
 button.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;background:#fff;border:1px solid #c9ced8;border-radius:4px;padding:10px 12px;margin:6px 0;cursor:pointer;color:inherit}
 button.opt:hover:not(:disabled){border-color:var(--fonce);background:#f1f4f9}
-button.opt:disabled{cursor:default}
+button.opt:disabled{cursor:default}button.opt.choix{border-color:var(--fonce);background:#eef1f7}
 button.opt.bonne{border-color:var(--ok);background:#e6f3ec;font-weight:bold}
 button.opt.fausse{border-color:var(--ko);background:#f7e4e4;text-decoration:line-through}
+.saisie input{font:inherit;font-size:18px;width:11em;padding:7px 9px;border:1px solid #aab2c2;border-radius:4px}
+.saisie .unite{color:var(--fonce)}
+button.val{font:inherit;font-size:16px;background:var(--fonce);color:#fff;border:0;border-radius:4px;padding:8px 14px;cursor:pointer;margin-left:4px}
+button.val:disabled{opacity:.5;cursor:default}
+.aide{font-size:13px;color:#888;margin-top:4px}.err{color:var(--ko)}.sol{margin-top:6px;font-size:16px}
+ol.ordre{padding-left:24px}ol.ordre li{background:#f4f6fa;border:1px solid #d7dce6;border-radius:4px;margin:6px 0;padding:6px 8px}
+ol.ordre li>div{display:flex;align-items:center;gap:8px}ol.ordre li span.tx{flex:1}ol.ordre li span.fl{display:flex;flex-direction:column;gap:3px}ol.ordre li span.fl button{font-size:15px;padding:2px 9px;border:1px solid #c3cad8;background:#fff;border-radius:3px;cursor:pointer}
 .expl{display:none;margin-top:8px;font-size:16px;color:#333}
 .q.ok .expl,.q.ko .expl{display:block}
 .verdict{font-weight:bold}.q.ok .verdict{color:var(--ok)}.q.ko .verdict{color:var(--ko)}
+.cible{color:#7a2a2a}.q.ok .cible{color:#8a6000}
 #bilan{display:none;background:#fff;border-top:2px solid var(--fonce);border-bottom:1px solid var(--fonce);padding:16px;margin-top:24px;text-align:center}
-#bilan .gros{font-size:34px;color:var(--fonce)}
+#bilan .gros{font-size:34px;color:var(--fonce)}.petit{font-size:14px;color:#777}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.actions a,.actions button{font:inherit;font-size:16px;color:#fff;background:var(--fonce);border:0;border-radius:4px;padding:9px 16px;text-decoration:none;cursor:pointer}
+.actions a,.actions button,#terminer{font:inherit;font-size:16px;color:#fff;background:var(--fonce);border:0;border-radius:4px;padding:9px 16px;text-decoration:none;cursor:pointer}
 .actions a.sec{background:#fff;color:var(--fonce);border:1px solid var(--fonce)}
+#terminer{display:none;margin:10px auto;}
+.info{color:#555;font-size:16px}
 footer{margin-top:34px;font-size:14px;color:#777;text-align:center}
-ul.chap{list-style:none;padding:0}ul.chap li{margin:0}
-ul.chap a{display:flex;gap:14px;padding:10px 6px;border-bottom:1px solid var(--clair);color:inherit;text-decoration:none}
-ul.chap a:hover{background:#fff}ul.chap .n{color:var(--fonce);min-width:2em;text-align:right}
+ul.chap{list-style:none;padding:0}
+ul.chap a{display:flex;gap:14px;padding:10px 6px;border-bottom:1px solid var(--clair);color:inherit;text-decoration:none;align-items:center}
+ul.chap a:hover{background:#fff}ul.chap .n{color:var(--fonce);min-width:2em;text-align:right}ul.chap .pc{margin-left:auto;font-size:14px;color:var(--ok);white-space:nowrap}
 h2{font-variant:small-caps;letter-spacing:.06em;color:var(--fonce);font-weight:normal;font-size:20px;border-bottom:1px solid var(--fonce);margin-top:26px}
 </style></head><body><main>
 <header><div class="surtitre">Physique-Chimie Terminale · Quiz du chapitre 11</div>
-<h1>Décrire un mouvement – lois de Newton</h1>
-<div class="score" id="score"></div></header>
-<p>Clique sur une réponse : la correction s'affiche aussitôt. L'ordre des réponses change à chaque essai.</p>
+<h1>Décrire un mouvement – lois de Newton</h1><div class="score" id="score"></div></header>
+<div class="barre"><span class="etiq">Mode :</span><button data-mode="train" class="actif">Entraînement</button><button data-mode="exam">Examen (corrigé à la fin, chronométré)</button></div>
+<div class="barre"><span class="etiq">Niveau :</span><button data-niv="tous" class="actif">Tout (15)</button><button data-niv="1">★ Réflexes</button><button data-niv="2">★★ Application</button><button data-niv="3">★★★ Type bac</button><button data-niv="rates">Revoir mes erreurs</button></div>
+<p class="info">Les valeurs numériques changent à chaque essai. Votre progression reste enregistrée sur cet appareil uniquement.</p>
 <div id="questions"></div>
-<div id="bilan"><div>Ton score</div><div class="gros" id="note"></div><p id="conseil"></p>
-<div class="actions"><button onclick="afficher();window.scrollTo(0,0)">Recommencer</button><a class="sec" href="ch10.html">← Chapitre 10</a><a class="sec" href="index.html">Tous les chapitres</a><a class="sec" href="ch12.html">Chapitre 12 →</a></div></div>
-<footer>Quiz associé au livre « Physique-Chimie Terminale spécialité — Formulaire &amp; fiches réflexes ».</footer>
-</main>
-<script>const DATA=[{"q": "Le vecteur vitesse d'un point est…", "o": ["la dérivée du vecteur position par rapport au temps", "la dérivée de l'accélération", "toujours vertical", "constant"], "c": 0, "e": "v⃗ = dOM⃗/dt, tangent à la trajectoire."}, {"q": "Le vecteur accélération est…", "o": ["dv⃗/dt", "dOM⃗/dt", "v⃗ / t", "toujours nul"], "c": 0, "e": "a⃗ = dv⃗/dt."}, {"q": "Deuxième loi de Newton (masse constante) :", "o": ["ΣF⃗ = m a⃗", "ΣF⃗ = m v⃗", "ΣF⃗ = 0 toujours", "F⃗ = m / a⃗"], "c": 0, "e": "Valable dans un référentiel galiléen."}, {"q": "Si un système est en mouvement rectiligne uniforme, alors…", "o": ["ΣF⃗ = 0⃗", "ΣF⃗ est dans le sens du mouvement", "il n'y a aucune force", "a⃗ est constant non nul"], "c": 0, "e": "Principe d'inertie : les forces se compensent (elles existent)."}, {"q": "En mouvement circulaire uniforme, l'accélération est…", "o": ["nulle", "tangente à la trajectoire", "dirigée vers le centre, de valeur v²/R", "dirigée vers l'extérieur"], "c": 2, "e": "La direction de v⃗ change : a = v²/R, centripète."}, {"q": "Dans la base de Frenet, a⃗ = (dv/dt) u⃗_T + …", "o": ["(v/R) u⃗_N", "(v²/R) u⃗_N", "(R/v²) u⃗_N", "v u⃗_N"], "c": 1, "e": "Composante normale v²/R."}, {"q": "Le référentiel terrestre est considéré galiléen pour…", "o": ["des mouvements de courte durée", "l'étude des planètes", "l'étude de la Lune", "tous les mouvements"], "c": 0, "e": "Sur des durées courtes devant une journée."}, {"q": "Une chronophotographie a des images toutes les 40 ms ; deux positions successives sont distantes de 12 cm. La vitesse vaut…", "o": ["0,48 m·s⁻¹", "3,0 m·s⁻¹", "0,30 m·s⁻¹", "4,8 m·s⁻¹"], "c": 1, "e": "v = 0,12 / 0,040 = 3,0 m·s⁻¹."}, {"q": "Troisième loi de Newton : si A exerce F⃗ sur B, alors…", "o": ["B exerce −F⃗ sur A", "B n'exerce rien sur A", "B exerce 2F⃗ sur A", "F⃗ s'annule"], "c": 0, "e": "Actions réciproques : même droite d'action, sens opposés, même valeur."}, {"q": "Un mouvement est rectiligne accéléré si…", "o": ["a⃗ et v⃗ sont de même sens", "a⃗ et v⃗ sont de sens opposés", "a⃗ est perpendiculaire à v⃗", "a⃗ = 0⃗"], "c": 0, "e": "La valeur de la vitesse augmente."}];
-const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-let repondu=0,juste=0;
-function afficher(){
-  const zone=document.getElementById('questions');zone.innerHTML='';repondu=0;juste=0;
-  document.getElementById('bilan').style.display='none';maj();
-  DATA.forEach((q,i)=>{
-    const d=document.createElement('div');d.className='q';
-    d.innerHTML='<div class="num">Question '+(i+1)+'</div><div class="enonce"></div>';
-    d.querySelector('.enonce').textContent=q.q;
-    melange(q.o.map((t,k)=>({t,k}))).forEach(o=>{
-      const b=document.createElement('button');b.className='opt';b.textContent=o.t;
-      b.onclick=()=>{
-        if(d.dataset.fait)return;d.dataset.fait=1;repondu++;
-        const bon=o.k===q.c;if(bon)juste++;
-        d.classList.add(bon?'ok':'ko');
-        d.querySelectorAll('button.opt').forEach(x=>{x.disabled=true;});
-        b.classList.add(bon?'bonne':'fausse');
-        if(!bon)[...d.querySelectorAll('button.opt')].find(x=>x.textContent===q.o[q.c]).classList.add('bonne');
-        maj();
-      };
+<div style="text-align:center"><button id="terminer">Terminer et voir le corrigé</button></div>
+<div id="bilan"><div>Votre score</div><div class="gros" id="note"></div><p id="conseil"></p>
+<div class="actions"><button id="recommencer">Recommencer (nouvelles valeurs)</button><a class="sec" href="ch10.html">← Chapitre 10</a><a class="sec" href="index.html">Tous les chapitres</a><a class="sec" href="ch12.html">Chapitre 12 →</a></div></div>
+<footer>Quiz associé au livre « Physique-Chimie Terminale spécialité — Formulaire &amp; fiches réflexes » — Hamid BOUDIAF.</footer>
+</main><script>const CHAP="ch11";const DATA=[{"t": "qcm", "n": 1, "q": "Le vecteur vitesse d'un point est…", "o": [{"t": "la dérivée du vecteur position par rapport au temps"}, {"t": "la dérivée du vecteur accélération", "f": "C'est l'inverse : a⃗ = dv⃗/dt."}, {"t": "toujours vertical", "f": "Il est tangent à la trajectoire."}, {"t": "toujours constant", "f": "Il n'est constant que dans un mouvement rectiligne uniforme."}], "e": "v⃗ = dOM⃗/dt, tangent à la trajectoire."}, {"t": "qcm", "n": 1, "q": "Le vecteur accélération est…", "o": [{"t": "a⃗ = dv⃗/dt"}, {"t": "a⃗ = dOM⃗/dt", "f": "dOM⃗/dt est le vecteur vitesse."}, {"t": "a⃗ = v⃗ / t", "f": "C'est une dérivée, pas un quotient."}, {"t": "toujours nul", "f": "Il est nul seulement si v⃗ est constant."}], "e": "a⃗ = dv⃗/dt = d²OM⃗/dt²."}, {"t": "qcm", "n": 1, "q": "La deuxième loi de Newton (système de masse constante, référentiel galiléen) s'écrit…", "o": [{"t": "ΣF⃗ = m a⃗"}, {"t": "ΣF⃗ = m v⃗", "f": "La somme des forces est liée à l'accélération, pas à la vitesse."}, {"t": "ΣF⃗ = 0⃗ toujours", "f": "C'est le cas particulier du principe d'inertie."}, {"t": "F⃗ = m / a⃗", "f": "On ne divise pas par un vecteur."}], "e": "Valable dans un référentiel galiléen."}, {"t": "qcm", "n": 1, "q": "Un objet est en mouvement rectiligne uniforme. Alors…", "o": [{"t": "les forces qui s'exercent sur lui se compensent : ΣF⃗ = 0⃗"}, {"t": "une force agit dans le sens du mouvement", "f": "Aucune force n'est nécessaire pour entretenir un mouvement rectiligne uniforme."}, {"t": "aucune force ne s'exerce sur lui", "f": "Des forces peuvent s'exercer, mais elles se compensent."}, {"t": "son accélération est constante et non nulle", "f": "Mouvement uniforme et rectiligne : a⃗ = 0⃗."}], "e": "Principe d'inertie."}, {"t": "qcm", "n": 1, "q": "Dans un mouvement circulaire uniforme, l'accélération est…", "o": [{"t": "dirigée vers le centre, de valeur v²/R"}, {"t": "nulle", "f": "La direction de v⃗ change en permanence : a⃗ ≠ 0⃗."}, {"t": "tangente à la trajectoire", "f": "Sa composante tangentielle est nulle car v est constante."}, {"t": "dirigée vers l'extérieur", "f": "L'accélération est centripète."}], "e": "a⃗ = (v²/R) u⃗<sub>N</sub>."}, {"t": "num", "n": 2, "q": "Sur une chronophotographie, deux positions successives sont distantes de {d} cm ; l'intervalle entre deux images est τ = {tau} ms. Calculer la vitesse (en m·s⁻¹).", "vars": {"d": [2, 20, 1], "tau": [20, 100, 10]}, "ans": "d*1e-2/(tau*1e-3)", "unit": "m·s⁻¹", "e": "v = d/τ = {d} × 10⁻² m / ({tau} × 10⁻³ s) = {ANS} m·s⁻¹.", "pieges": [["d/tau", "Convertissez : cm → m et ms → s."], ["d*1e-2/tau", "τ doit être en secondes : 1 ms = 10⁻³ s."]], "cs": 2, "tol": 0.02}, {"t": "num", "n": 2, "q": "La vitesse d'un mobile passe de {v1} m·s⁻¹ à {=v1+dv} m·s⁻¹ en {dt} s (mouvement rectiligne). Calculer la valeur de l'accélération moyenne.", "vars": {"v1": [1, 5, 0.5], "dv": [0.5, 4, 0.5], "dt": [0.1, 1.0, 0.1]}, "ans": "dv/dt", "unit": "m·s⁻²", "e": "a = Δv/Δt = {dv} / {dt} = {ANS} m·s⁻².", "pieges": [["(v1+dv)/dt", "C'est la VARIATION de vitesse qu'il faut diviser par Δt."], ["dv*dt", "a = Δv / Δt."]], "cs": 2, "tol": 0.02}, {"t": "num", "n": 2, "q": "Une voiture prend un virage circulaire de rayon R = {R} m à la vitesse constante v = {v} m·s⁻¹. Calculer la valeur de son accélération.", "vars": {"R": [20, 200, 10], "v": [5, 30, 1]}, "ans": "v*v/R", "unit": "m·s⁻²", "e": "Mouvement circulaire uniforme : a = v²/R = {v}² / {R} = {ANS} m·s⁻².", "pieges": [["v/R", "a = v² / R : la vitesse est au carré."], ["v*v*R", "a = v² / R, et non v² × R."]], "cs": 2, "tol": 0.02}, {"t": "num", "n": 2, "q": "Une voiture de masse m = {m} kg passe de 0 à {v} km·h⁻¹ en {dt} s (mouvement rectiligne, accélération constante). Calculer la somme des forces qui s'exercent sur elle.", "vars": {"m": [800, 1600, 100], "v": [36, 108, 18], "dt": [5, 15, 1]}, "ans": "m*(v/3.6)/dt", "unit": "N", "e": "a = Δv/Δt = ({v}/3,6) / {dt} = {=v/3.6/dt} m·s⁻² ; ΣF = m a = {ANS} N.", "pieges": [["m*v/dt", "Convertissez les km·h⁻¹ en m·s⁻¹ (÷ 3,6)."], ["m*v*3.6/dt", "On divise par 3,6 pour passer des km·h⁻¹ aux m·s⁻¹."]], "cs": 2, "tol": 0.02}, {"t": "qcm", "n": 2, "q": "Dans la base de Frenet, l'accélération d'un mouvement circulaire uniforme…", "o": [{"t": "n'a qu'une composante normale, a<sub>N</sub> = v²/R"}, {"t": "n'a qu'une composante tangentielle", "f": "La composante tangentielle dv/dt est nulle car v est constante."}, {"t": "a deux composantes non nulles", "f": "dv/dt = 0 : seule la composante normale subsiste."}, {"t": "est nulle", "f": "La direction de la vitesse change : a⃗ ≠ 0⃗."}], "e": "a⃗ = (dv/dt) u⃗<sub>T</sub> + (v²/R) u⃗<sub>N</sub>, avec dv/dt = 0."}, {"t": "num", "n": 3, "q": "Le graphique donne la vitesse v(t) d'un chariot de masse m = {m} kg en mouvement rectiligne. Déterminer son accélération, puis la somme des forces qui s'exercent sur lui.", "vars": {"a": [0.5, 3, 0.5], "v0": [0, 4, 1], "m": [1, 10, 1]}, "ans": "m*a", "unit": "N", "e": "Le coefficient directeur de la droite donne a = {a} m·s⁻². Deuxième loi de Newton : ΣF = m a = {m} × {a} = {ANS} N.", "pieges": [["a", "C'est l'accélération ; il faut la multiplier par la masse."], ["m*(v0+10*a)", "On utilise l'accélération (pente), pas la vitesse finale."], ["m*(v0+10*a)/10", "La pente est Δv/Δt : ne pas oublier de retirer la vitesse initiale."]], "cs": 2, "tol": 0.06, "fig": {"xmax": "10", "ymax": "v0+11*a+1", "xl": "t (s)", "yl": "v (m/s)", "curves": ["v0+a*x"], "dashed": [], "hl": [], "vl": [], "pts": [["0", "v0"], ["2", "v0+2*a"], ["4", "v0+4*a"], ["6", "v0+6*a"], ["8", "v0+8*a"]]}}, {"t": "ordre", "n": 3, "q": "Remettre dans l'ordre la méthode d'application de la deuxième loi de Newton :", "items": ["Définir le système étudié", "Choisir un référentiel supposé galiléen", "Faire le bilan des forces extérieures (schéma)", "Écrire ΣF⃗ = m a⃗", "Projeter sur des axes pour obtenir les coordonnées de a⃗"], "e": "Système, référentiel, forces, loi, projection : l'ordre attendu dans une copie."}, {"t": "qcm", "n": 3, "q": "Affirmation : « Si un objet se déplace, c'est qu'une force agit sur lui dans le sens du mouvement. »", "o": [{"t": "Faux : d'après le principe d'inertie, un mouvement rectiligne uniforme ne nécessite aucune force résultante."}, {"t": "Vrai : sans force, l'objet s'arrête.", "f": "Il s'arrête à cause des frottements ; sans aucune force, il garderait sa vitesse."}, {"t": "Vrai : la force est proportionnelle à la vitesse.", "f": "La somme des forces est proportionnelle à l'accélération, pas à la vitesse."}, {"t": "Faux : la force est toujours opposée au mouvement.", "f": "Une force peut avoir n'importe quelle direction par rapport au mouvement."}], "e": "C'est la variation de vitesse qui exige une force, pas la vitesse elle-même."}, {"t": "num", "n": 3, "q": "Un palet glisse sans frottement sur un plan incliné d'un angle α = {al}° par rapport à l'horizontale. Calculer son accélération (g = 9,81 m·s⁻²).", "vars": {"al": [10, 40, 5]}, "ans": "9.81*sin(al*deg)", "unit": "m·s⁻²", "e": "Seules agissent le poids et la réaction normale. Projection de ΣF⃗ = m a⃗ sur l'axe de la pente : m a = m g sin α ⟹ a = 9,81 × sin {al}° = {ANS} m·s⁻².", "pieges": [["9.81*cos(al*deg)", "La composante du poids le long de la pente est mg sin α (cos α correspond à la composante perpendiculaire)."], ["9.81", "La réaction du support compense une partie du poids : a = g sin α."], ["9.81*sin(al)", "Calculatrice en radians : passez en degrés."]], "cs": 2, "tol": 0.02}, {"t": "qcm", "n": 3, "q": "Sur une chronophotographie, les positions successives d'un palet sont alignées et équidistantes. On en déduit que…", "o": [{"t": "les forces qui s'exercent sur le palet se compensent"}, {"t": "aucune force ne s'exerce sur le palet", "f": "Le poids et la réaction du support s'exercent, mais se compensent."}, {"t": "le palet accélère", "f": "Des écarts égaux pendant des durées égales : vitesse constante."}, {"t": "une force constante pousse le palet", "f": "Une force résultante non nulle provoquerait une accélération."}], "e": "Mouvement rectiligne uniforme ⟹ ΣF⃗ = 0⃗."}];
+/* Moteur des quiz — Physique-Chimie Terminale (Hamid BOUDIAF)
+   Aucune donnée n'est envoyée : la progression reste dans le navigateur. */
+const H = {ln: Math.log, log10: Math.log10, exp: Math.exp, sqrt: Math.sqrt, pi: Math.PI, pow: Math.pow, abs: Math.abs, sin: Math.sin, cos: Math.cos, tan: Math.tan, atan: Math.atan, min: Math.min, max: Math.max, deg: Math.PI/180};
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sup(s){return String(s).split('').map(c=>SUP[c]||c).join('');}
+function fmt(x, cs){
+  if(!isFinite(x)) return '—';
+  if(x===0) return '0';
+  cs = cs||3;
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if(e>=-2 && e<4){
+    const dec = Math.max(0, cs-1-e);
+    return Number(x).toFixed(dec).replace('.', ',');
+  }
+  let m = x/Math.pow(10,e); let mm = Number(m.toFixed(cs-1));
+  let ee = e; if(Math.abs(mm)>=10){mm=mm/10; ee++;}
+  return mm.toFixed(cs-1).replace('.', ',')+' × 10'+sup(ee);
+}
+function fmtVar(x, step){
+  const d = (String(step).split('.')[1]||'').length;
+  return Number(x).toFixed(d).replace('.', ',');
+}
+function evalExpr(expr, v){
+  const noms = Object.keys(H).concat(Object.keys(v));
+  const vals = Object.values(H).concat(Object.values(v));
+  return Function(...noms, '"use strict";return ('+expr+');')(...vals);
+}
+function tirer(vars){
+  const v = {};
+  for(const [n, s] of Object.entries(vars||{})){
+    const [a, b, st] = s; const k = Math.round((b-a)/st);
+    v[n] = Number((a + st*Math.floor(Math.random()*(k+1))).toFixed(10));
+  }
+  return v;
+}
+function remplir(t, q){
+  if(!t) return '';
+  return t.replace(/\{=([^}|]+)(\|(\d))?\}/g, (m, ex, _, c) => fmt(evalExpr(ex, q._v), c?+c:(q.cs||3)))
+          .replace(/\{ANS\}/g, () => fmt(q._ans, q.cs||2))
+          .replace(/\{(\w+)\}/g, (m, n) => (n in q._v) ? fmtVar(q._v[n], q.vars[n][2]) : m);
+}
+function lireNombre(s){
+  if(!s) return null;
+  s = s.trim().replace(/\s+/g,'').replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => ({'⁻':'-','⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'})[c]).replace(/,/g,'.');
+  s = s.replace(/(?:×|x|X|\*|·)10\^?\(?([+-]?\d+)\)?$/, 'e$1');
+  s = s.replace(/^10\^?\(?([+-]?\d+)\)?$/, '1e$1');
+  if(!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return null;
+  const mant = s.split(/e/i)[0].replace(/^[+-]/,'').replace('.','').replace(/^0+/,'');
+  return {x: parseFloat(s), cs: mant.length || 1};
+}
+/* --------- graphiques SVG --------- */
+function pas(m){const p=Math.pow(10,Math.floor(Math.log10(m/5)));for(const k of [1,2,2.5,5,10]) if(m/(k*p)<=7) return k*p;return 10*p;}
+function graphe(f, v){
+  const W=480, Hh=300, L=58, R=14, T=18, B=46;
+  const xm = evalExpr(f.xmax, v), ym = evalExpr(f.ymax, v), x0 = f.xmin?evalExpr(f.xmin,v):0, y0 = f.ymin?evalExpr(f.ymin,v):0;
+  const X = x => L + (x-x0)/(xm-x0)*(W-L-R), Y = y => Hh-B - (y-y0)/(ym-y0)*(Hh-T-B);
+  let s = `<svg viewBox="0 0 ${W} ${Hh}" class="fig" role="img">`;
+  const sx = f.xstep?evalExpr(f.xstep,v):pas(xm-x0), sy = f.ystep?evalExpr(f.ystep,v):pas(ym-y0);
+  for(let x=Math.ceil(x0/sx)*sx; x<=xm+1e-9; x+=sx){ s+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${Hh-B}" class="grille"/><text x="${X(x)}" y="${Hh-B+17}" class="gr" text-anchor="middle">${fmt(x, 3).replace(/,0+$/,'').replace(/(,\d*?)0+$/,'$1')}</text>`; }
+  for(let y=Math.ceil(y0/sy)*sy; y<=ym+1e-9; y+=sy){ s+=`<line x1="${L}" y1="${Y(y)}" x2="${W-R}" y2="${Y(y)}" class="grille"/><text x="${L-6}" y="${Y(y)+4}" class="gr" text-anchor="end">${fmt(y, 3).replace(/,0+$/,'').replace(/(,\d*?)0+$/,'$1')}</text>`; }
+  s += `<line x1="${L}" y1="${Hh-B}" x2="${W-R}" y2="${Hh-B}" class="axe"/><line x1="${L}" y1="${T}" x2="${L}" y2="${Hh-B}" class="axe"/>`;
+  s += `<text x="${W-R}" y="${Hh-8}" text-anchor="end" class="lab">${f.xl||''}</text><text x="${L+6}" y="${T+12}" class="lab">${f.yl||''}</text>`;
+  const trace = (ex, cls) => { let d=''; const n=300; for(let i=0;i<=n;i++){ const x=x0+(xm-x0)*i/n; let y; try{y=evalExpr(ex, Object.assign({x}, v));}catch(e){continue;} if(!isFinite(y)||y<y0-(ym-y0)*0.05||y>ym+(ym-y0)*0.05){continue;} d+=(d?'L':'M')+X(x).toFixed(1)+','+Y(y).toFixed(1);} return `<path d="${d}" class="${cls}"/>`; };
+  (f.dashed||[]).forEach(ex => s += trace(ex, 'tir'));
+  (f.hl||[]).forEach(ex => { const y=evalExpr(ex,v); s+=`<line x1="${L}" y1="${Y(y)}" x2="${W-R}" y2="${Y(y)}" class="tir"/>`; });
+  (f.vl||[]).forEach(ex => { const x=evalExpr(ex,v); s+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${Hh-B}" class="tir"/>`; });
+  (f.curves||[]).forEach(ex => s += trace(ex, 'courbe'));
+  (f.pts||[]).forEach(p => { const x=evalExpr(p[0],v), y=evalExpr(p[1],v); s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="4" class="pt"/>`; });
+  return s + '</svg>';
+}
+/* --------- état et progression --------- */
+const CLE = 'pcT-' + CHAP;
+function charger(){ try { return JSON.parse(localStorage.getItem(CLE)) || {best:{}, rates:[]}; } catch(e){ return {best:{}, rates:[]}; } }
+function sauver(p){ try { localStorage.setItem(CLE, JSON.stringify(p)); } catch(e){} }
+let prog = charger(), mode = 'train', niveau = 'tous', fini = false, t0 = 0, chrono = null;
+let liste = [], repondu = 0, juste = 0;
+const melange = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
+const etoiles = n => '★'.repeat(n) + '<span class="vide">' + '★'.repeat(3-n) + '</span>';
+const NOMNIV = {1:'Réflexes', 2:'Application', 3:'Type bac'};
+
+function noter(q, d, ok, msg){
+  q._fait = true; q._ok = ok; q._msg = msg; repondu++; if(ok) juste++;
+  if(mode==='train') montrer(q, d);
+  maj();
+}
+function montrer(q, d){
+  d.classList.add(q._ok ? 'ok' : 'ko');
+  const e = d.querySelector('.expl');
+  e.innerHTML = '<span class="verdict">' + (q._ok ? 'Exact.' : 'Non.') + '</span> ' + (q._msg ? '<span class="cible">'+q._msg+'</span> ' : '') + remplir(q.e, q);
+  if(q.t==='qcm') d.querySelectorAll('button.opt').forEach(b => { if(b.dataset.k==='0') b.classList.add('bonne'); else if(b.dataset.choisi) b.classList.add('fausse'); });
+  if(q.t==='num'){ const s = d.querySelector('.sol'); if(s) s.innerHTML = 'Réponse attendue : <strong>' + fmt(q._ans, q.cs||2) + (q.unit?' '+q.unit:'') + '</strong>'; }
+  if(q.t==='ordre'){ const s = d.querySelector('.sol'); if(s) s.innerHTML = 'Ordre correct : ' + q.items.map((x,i)=>'<br>'+(i+1)+'. '+x).join(''); }
+}
+function carte(q, i){
+  q._v = tirer(q.vars); q._fait = false; q._ok = false; q._msg = '';
+  if(q.t==='num') q._ans = evalExpr(q.ans, q._v);
+  const d = document.createElement('div'); d.className = 'q'; d.id = 'q'+q.id;
+  d.innerHTML = `<div class="num">Question ${i+1} <span class="niv" title="${NOMNIV[q.n]}">${etoiles(q.n)} ${NOMNIV[q.n]}</span></div><div class="enonce">${remplir(q.q, q)}</div>` + (q.fig ? graphe(q.fig, q._v) : '');
+  if(q.t==='qcm'){
+    melange(q.o.map((o,k)=>Object.assign({k},o))).forEach(o => {
+      const b = document.createElement('button'); b.className='opt'; b.innerHTML = remplir(o.t, q); b.dataset.k = o.k;
+      b.onclick = () => { if(q._fait) return; b.dataset.choisi = 1; d.querySelectorAll('button.opt').forEach(x=>x.disabled=true); if(mode==='exam') b.classList.add('choix'); noter(q, d, o.k===0, o.k===0 ? '' : remplir(o.f||'', q)); };
       d.appendChild(b);
     });
-    const e=document.createElement('div');e.className='expl';
-    e.innerHTML='<span class="verdict"></span> ';e.appendChild(document.createTextNode(q.e));
-    d.appendChild(e);
-    d.querySelector('.verdict').textContent='';
-    zone.appendChild(d);
-  });
+  } else if(q.t==='num'){
+    const z = document.createElement('div'); z.className='saisie';
+    z.innerHTML = `<input type="text" inputmode="decimal" placeholder="votre réponse" aria-label="réponse"> <span class="unite">${q.unit||''}</span> <button class="val">Valider</button><div class="aide">Écriture acceptée : 2,5 ou 2,5e-3 ou 2,5×10^-3</div><div class="sol"></div>`;
+    const inp = z.querySelector('input'), bt = z.querySelector('button');
+    const valider = () => {
+      if(q._fait) return; const r = lireNombre(inp.value);
+      if(!r){ z.querySelector('.aide').innerHTML = '<span class="err">Nombre non reconnu : écrivez par exemple 2,5e-3.</span>'; return; }
+      inp.disabled = true; bt.disabled = true;
+      const ulp = (x, c) => Math.pow(10, Math.floor(Math.log10(Math.abs(x))) - c + 1);
+      const proche = (a,b) => Math.abs(a-b) <= Math.max((q.tol||0.02)*Math.abs(b), 0.51*ulp(a, r.cs), 0.51*ulp(b, q.cs||2));
+      if(proche(r.x, q._ans)){
+        const cs = q.cs||2; let m = '';
+        if(r.cs !== cs) m = `Valeur juste, mais attention aux chiffres significatifs : ${cs} sont attendus ici (vous en avez donné ${r.cs}).`;
+        noter(q, d, true, m);
+      } else {
+        let m = 'Réponse donnée : ' + fmt(r.x, 3) + (q.unit?' '+q.unit:'') + '.';
+        for(const [ex, msg] of (q.pieges||[])){ let w; try{ w = evalExpr(ex, q._v); }catch(e){ continue; } if(isFinite(w) && proche(r.x, w)){ m += ' ' + remplir(msg, q); break; } }
+        noter(q, d, false, m);
+      }
+    };
+    bt.onclick = valider; inp.onkeydown = e => { if(e.key==='Enter') valider(); };
+    d.appendChild(z);
+  } else if(q.t==='ordre'){
+    const ul = document.createElement('ol'); ul.className='ordre';
+    let ordre = melange(q.items.map((t,k)=>({t,k}))); if(ordre.every((o,i)=>o.k===i)) ordre.reverse();
+    const dessiner = () => { ul.innerHTML=''; ordre.forEach((o,i) => { const li=document.createElement('li'); li.innerHTML=`<div><span class="tx">${o.t}</span><span class="fl"><button aria-label="monter">▲</button><button aria-label="descendre">▼</button></span></div>`; const [h,b]=li.querySelectorAll('button'); h.onclick=()=>{ if(q._fait||i===0) return; [ordre[i-1],ordre[i]]=[ordre[i],ordre[i-1]]; dessiner(); }; b.onclick=()=>{ if(q._fait||i===ordre.length-1) return; [ordre[i+1],ordre[i]]=[ordre[i],ordre[i+1]]; dessiner(); }; ul.appendChild(li); }); };
+    dessiner(); d.appendChild(ul);
+    const z = document.createElement('div'); z.className='saisie'; z.innerHTML = '<button class="val">Valider l\'ordre</button><div class="sol"></div>';
+    z.querySelector('button').onclick = () => { if(q._fait) return; z.querySelector('button').disabled = true; ul.querySelectorAll('button').forEach(b=>b.disabled=true); const ok = ordre.every((o,i)=>o.k===i); noter(q, d, ok, ok ? '' : 'L\'ordre proposé n\'est pas le bon.'); };
+    d.appendChild(z);
+  }
+  const e = document.createElement('div'); e.className='expl'; d.appendChild(e);
+  return d;
+}
+function lancer(){
+  fini = false; repondu = 0; juste = 0; clearInterval(chrono);
+  document.getElementById('bilan').style.display = 'none';
+  liste = DATA.filter(q => niveau==='tous' || (niveau==='rates' ? prog.rates.includes(q.id) : q.n===+niveau));
+  if(niveau==='tous') liste.sort((a,b)=>a.n-b.n);
+  const zone = document.getElementById('questions'); zone.innerHTML = '';
+  if(!liste.length){ zone.innerHTML = '<p class="info">Aucune question à revoir : bravo !</p>'; maj(); return; }
+  liste.forEach((q,i) => zone.appendChild(carte(q, i)));
+  document.getElementById('terminer').style.display = mode==='exam' ? 'inline-block' : 'none';
+  t0 = Date.now(); if(mode==='exam') chrono = setInterval(maj, 1000);
+  maj();
+}
+function terminer(){
+  if(fini) return; fini = true; clearInterval(chrono);
+  liste.forEach(q => { const d = document.getElementById('q'+q.id); if(!q._fait){ q._fait = true; q._ok = false; q._msg = 'Question non traitée.'; } montrer(q, d); d.querySelectorAll('button,input').forEach(x=>x.disabled=true); });
+  bilan();
 }
 function maj(){
-  document.querySelectorAll('.q').forEach(d=>{const v=d.querySelector('.verdict');if(v)v.textContent=d.classList.contains('ok')?'Exact.':(d.classList.contains('ko')?'Non.':'');});
-  document.getElementById('score').textContent=repondu+' / '+DATA.length+' répondues · '+juste+' juste'+(juste>1?'s':'');
-  if(repondu===DATA.length){
-    const b=document.getElementById('bilan');b.style.display='block';
-    document.getElementById('note').textContent=juste+' / '+DATA.length;
-    document.getElementById('conseil').textContent=juste>=9?'Excellent : chapitre maîtrisé.':juste>=7?'Bien : relis les questions manquées dans la fiche réflexes.':juste>=5?'À consolider : reprends les formules et les pièges du chapitre.':'Reprends le chapitre (formules, méthodes), puis refais le quiz.';
-    b.scrollIntoView({behavior:'smooth'});
-  }
+  const s = document.getElementById('score');
+  const t = mode==='exam' ? ' · ⏱ ' + Math.floor((Date.now()-t0)/60000) + ' min ' + String(Math.floor((Date.now()-t0)/1000)%60).padStart(2,'0') + ' s' : '';
+  s.textContent = repondu + ' / ' + liste.length + ' répondues' + (mode==='train' ? ' · ' + juste + ' juste' + (juste>1?'s':'') : '') + t;
+  if(mode==='train' && liste.length && repondu===liste.length && !fini){ fini = true; bilan(); }
 }
-document.addEventListener('DOMContentLoaded',afficher);
-</script>
-</body></html>
+function bilan(){
+  const n = liste.length, j = liste.filter(q=>q._ok).length;
+  liste.forEach(q => { const k = prog.rates.indexOf(q.id); if(q._ok && k>=0) prog.rates.splice(k,1); if(!q._ok && k<0) prog.rates.push(q.id); });
+  if(niveau!=='rates'){ const cle = niveau; const pct = Math.round(100*j/n); if(!(prog.best[cle]>=pct)) prog.best[cle] = pct; }
+  sauver(prog);
+  const b = document.getElementById('bilan'); b.style.display = 'block';
+  document.getElementById('note').textContent = j + ' / ' + n;
+  const parNiv = [1,2,3].map(k => { const l = liste.filter(q=>q.n===k); return l.length ? `${NOMNIV[k]} : ${l.filter(q=>q._ok).length}/${l.length}` : ''; }).filter(Boolean).join(' · ');
+  const r = j/n;
+  document.getElementById('conseil').innerHTML = parNiv + '<br>' + (r>=0.9 ? 'Excellent : chapitre maîtrisé.' : r>=0.7 ? 'Bien. Relisez les explications des questions manquées, puis utilisez « Revoir mes erreurs ».' : r>=0.5 ? 'À consolider : reprenez les formules, les méthodes et les pièges du chapitre dans le livre.' : 'Reprenez le chapitre dans le livre (formules, méthodes), puis refaites le quiz : les valeurs numériques changent à chaque essai.') + (prog.rates.length ? `<br><span class="petit">${prog.rates.length} question(s) à revoir enregistrée(s) sur cet appareil.</span>` : '');
+  b.scrollIntoView({behavior:'smooth'});
+}
+function choisir(groupe, val){
+  if(groupe==='mode') mode = val; else niveau = val;
+  document.querySelectorAll(`[data-${groupe}]`).forEach(b => b.classList.toggle('actif', b.dataset[groupe]===val));
+  lancer(); window.scrollTo(0,0);
+}
+document.addEventListener('DOMContentLoaded', () => {
+  DATA.forEach((q,i) => q.id = i);
+  document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => choisir('mode', b.dataset.mode));
+  document.querySelectorAll('[data-niv]').forEach(b => b.onclick = () => choisir('niv', b.dataset.niv));
+  document.getElementById('terminer').onclick = terminer;
+  document.getElementById('recommencer').onclick = () => { lancer(); window.scrollTo(0,0); };
+  lancer();
+});
+</script></body></html>
