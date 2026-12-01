@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz — Chapitre 21 : Dynamique du dipôle RC</title>
+<style>
+:root{--fonce:#182c54;--clair:#dbe2ee;--fond:#f7f7f5;--ok:#1f7a4d;--ko:#a32828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:#1d1d1d;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;font-size:18px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+header{border-bottom:2px solid var(--fonce);margin-bottom:18px;padding-bottom:10px}
+.surtitre{font-variant:small-caps;letter-spacing:.08em;color:#666;font-size:15px}
+h1{color:var(--fonce);font-weight:normal;font-size:30px;margin:4px 0}
+.score{font-variant:small-caps;letter-spacing:.05em;color:var(--fonce);font-size:16px}
+.q{background:#fff;border-left:3px solid var(--clair);padding:14px 16px;margin:16px 0;border-radius:2px}
+.q.ok{border-left-color:var(--ok)}.q.ko{border-left-color:var(--ko)}
+.num{font-variant:small-caps;color:var(--fonce);letter-spacing:.06em}
+.enonce{margin:4px 0 10px}
+button.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;background:#fff;border:1px solid #c9ced8;border-radius:4px;padding:10px 12px;margin:6px 0;cursor:pointer;color:inherit}
+button.opt:hover:not(:disabled){border-color:var(--fonce);background:#f1f4f9}
+button.opt:disabled{cursor:default}
+button.opt.bonne{border-color:var(--ok);background:#e6f3ec;font-weight:bold}
+button.opt.fausse{border-color:var(--ko);background:#f7e4e4;text-decoration:line-through}
+.expl{display:none;margin-top:8px;font-size:16px;color:#333}
+.q.ok .expl,.q.ko .expl{display:block}
+.verdict{font-weight:bold}.q.ok .verdict{color:var(--ok)}.q.ko .verdict{color:var(--ko)}
+#bilan{display:none;background:#fff;border-top:2px solid var(--fonce);border-bottom:1px solid var(--fonce);padding:16px;margin-top:24px;text-align:center}
+#bilan .gros{font-size:34px;color:var(--fonce)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.actions a,.actions button{font:inherit;font-size:16px;color:#fff;background:var(--fonce);border:0;border-radius:4px;padding:9px 16px;text-decoration:none;cursor:pointer}
+.actions a.sec{background:#fff;color:var(--fonce);border:1px solid var(--fonce)}
+footer{margin-top:34px;font-size:14px;color:#777;text-align:center}
+ul.chap{list-style:none;padding:0}ul.chap li{margin:0}
+ul.chap a{display:flex;gap:14px;padding:10px 6px;border-bottom:1px solid var(--clair);color:inherit;text-decoration:none}
+ul.chap a:hover{background:#fff}ul.chap .n{color:var(--fonce);min-width:2em;text-align:right}
+h2{font-variant:small-caps;letter-spacing:.06em;color:var(--fonce);font-weight:normal;font-size:20px;border-bottom:1px solid var(--fonce);margin-top:26px}
+</style></head><body><main>
+<header><div class="surtitre">Physique-Chimie Terminale · Quiz du chapitre 21</div>
+<h1>Dynamique du dipôle RC</h1>
+<div class="score" id="score"></div></header>
+<p>Clique sur une réponse : la correction s'affiche aussitôt. L'ordre des réponses change à chaque essai.</p>
+<div id="questions"></div>
+<div id="bilan"><div>Ton score</div><div class="gros" id="note"></div><p id="conseil"></p>
+<div class="actions"><button onclick="afficher();window.scrollTo(0,0)">Recommencer</button><a class="sec" href="ch20.html">← Chapitre 20</a><a class="sec" href="index.html">Tous les chapitres</a></div></div>
+<footer>Quiz associé au livre « Physique-Chimie Terminale spécialité — Formulaire &amp; fiches réflexes ».</footer>
+</main>
+<script>const DATA=[{"q": "La relation entre charge et tension d'un condensateur est…", "o": ["q = C u_C", "q = u_C / C", "q = C / u_C", "q = C u_C²"], "c": 0, "e": "C en farads."}, {"q": "L'intensité du courant dans un condensateur vaut…", "o": ["i = C du_C/dt", "i = C u_C", "i = u_C / C", "i = dC/dt"], "c": 0, "e": "i = dq/dt (convention récepteur)."}, {"q": "La constante de temps d'un circuit RC vaut…", "o": ["τ = R C", "τ = R / C", "τ = C / R", "τ = 1/(RC)"], "c": 0, "e": "En secondes."}, {"q": "À t = τ lors de la charge, u_C vaut…", "o": ["37 % de E", "63 % de E", "100 % de E", "50 % de E"], "c": 1, "e": "u_C(τ) = E(1 − e⁻¹) ≈ 0,63 E."}, {"q": "On considère le condensateur chargé au bout de…", "o": ["τ", "2τ", "5τ", "10 s"], "c": 2, "e": "À 5τ, u_C ≈ 0,99 E."}, {"q": "L'équation différentielle de la charge (sous la tension E) s'écrit…", "o": ["RC du_C/dt + u_C = E", "RC du_C/dt − u_C = E", "du_C/dt = E", "u_C = R i"], "c": 0, "e": "Loi des mailles avec i = C du_C/dt."}, {"q": "Lors de la décharge, u_C(t) =…", "o": ["E e^(−t/τ)", "E (1 − e^(−t/τ))", "E t/τ", "E"], "c": 0, "e": "Décroissance exponentielle."}, {"q": "R = 10 kΩ et C = 100 µF. τ vaut…", "o": ["1,0 s", "0,10 s", "10 s", "1,0 ms"], "c": 0, "e": "τ = 10⁴ × 10⁻⁴ = 1,0 s."}, {"q": "La tangente à l'origine de u_C(t) lors de la charge coupe l'asymptote u_C = E à…", "o": ["t = τ", "t = 5τ", "t = τ/2", "t = 0"], "c": 0, "e": "Méthode graphique pour déterminer τ."}, {"q": "Un condensateur se comporte, en régime permanent continu, comme…", "o": ["un fil", "un interrupteur ouvert (i = 0)", "une résistance nulle", "un générateur"], "c": 1, "e": "Une fois chargé, il ne laisse plus passer de courant."}];
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let repondu=0,juste=0;
+function afficher(){
+  const zone=document.getElementById('questions');zone.innerHTML='';repondu=0;juste=0;
+  document.getElementById('bilan').style.display='none';maj();
+  DATA.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML='<div class="num">Question '+(i+1)+'</div><div class="enonce"></div>';
+    d.querySelector('.enonce').textContent=q.q;
+    melange(q.o.map((t,k)=>({t,k}))).forEach(o=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=o.t;
+      b.onclick=()=>{
+        if(d.dataset.fait)return;d.dataset.fait=1;repondu++;
+        const bon=o.k===q.c;if(bon)juste++;
+        d.classList.add(bon?'ok':'ko');
+        d.querySelectorAll('button.opt').forEach(x=>{x.disabled=true;});
+        b.classList.add(bon?'bonne':'fausse');
+        if(!bon)[...d.querySelectorAll('button.opt')].find(x=>x.textContent===q.o[q.c]).classList.add('bonne');
+        maj();
+      };
+      d.appendChild(b);
+    });
+    const e=document.createElement('div');e.className='expl';
+    e.innerHTML='<span class="verdict"></span> ';e.appendChild(document.createTextNode(q.e));
+    d.appendChild(e);
+    d.querySelector('.verdict').textContent='';
+    zone.appendChild(d);
+  });
+}
+function maj(){
+  document.querySelectorAll('.q').forEach(d=>{const v=d.querySelector('.verdict');if(v)v.textContent=d.classList.contains('ok')?'Exact.':(d.classList.contains('ko')?'Non.':'');});
+  document.getElementById('score').textContent=repondu+' / '+DATA.length+' répondues · '+juste+' juste'+(juste>1?'s':'');
+  if(repondu===DATA.length){
+    const b=document.getElementById('bilan');b.style.display='block';
+    document.getElementById('note').textContent=juste+' / '+DATA.length;
+    document.getElementById('conseil').textContent=juste>=9?'Excellent : chapitre maîtrisé.':juste>=7?'Bien : relis les questions manquées dans la fiche réflexes.':juste>=5?'À consolider : reprends les formules et les pièges du chapitre.':'Reprends le chapitre (formules, méthodes), puis refais le quiz.';
+    b.scrollIntoView({behavior:'smooth'});
+  }
+}
+document.addEventListener('DOMContentLoaded',afficher);
+</script>
+</body></html>

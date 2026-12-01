@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz — Chapitre 5 : Cinétique : modélisation microscopique</title>
+<style>
+:root{--fonce:#182c54;--clair:#dbe2ee;--fond:#f7f7f5;--ok:#1f7a4d;--ko:#a32828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:#1d1d1d;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;font-size:18px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+header{border-bottom:2px solid var(--fonce);margin-bottom:18px;padding-bottom:10px}
+.surtitre{font-variant:small-caps;letter-spacing:.08em;color:#666;font-size:15px}
+h1{color:var(--fonce);font-weight:normal;font-size:30px;margin:4px 0}
+.score{font-variant:small-caps;letter-spacing:.05em;color:var(--fonce);font-size:16px}
+.q{background:#fff;border-left:3px solid var(--clair);padding:14px 16px;margin:16px 0;border-radius:2px}
+.q.ok{border-left-color:var(--ok)}.q.ko{border-left-color:var(--ko)}
+.num{font-variant:small-caps;color:var(--fonce);letter-spacing:.06em}
+.enonce{margin:4px 0 10px}
+button.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;background:#fff;border:1px solid #c9ced8;border-radius:4px;padding:10px 12px;margin:6px 0;cursor:pointer;color:inherit}
+button.opt:hover:not(:disabled){border-color:var(--fonce);background:#f1f4f9}
+button.opt:disabled{cursor:default}
+button.opt.bonne{border-color:var(--ok);background:#e6f3ec;font-weight:bold}
+button.opt.fausse{border-color:var(--ko);background:#f7e4e4;text-decoration:line-through}
+.expl{display:none;margin-top:8px;font-size:16px;color:#333}
+.q.ok .expl,.q.ko .expl{display:block}
+.verdict{font-weight:bold}.q.ok .verdict{color:var(--ok)}.q.ko .verdict{color:var(--ko)}
+#bilan{display:none;background:#fff;border-top:2px solid var(--fonce);border-bottom:1px solid var(--fonce);padding:16px;margin-top:24px;text-align:center}
+#bilan .gros{font-size:34px;color:var(--fonce)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.actions a,.actions button{font:inherit;font-size:16px;color:#fff;background:var(--fonce);border:0;border-radius:4px;padding:9px 16px;text-decoration:none;cursor:pointer}
+.actions a.sec{background:#fff;color:var(--fonce);border:1px solid var(--fonce)}
+footer{margin-top:34px;font-size:14px;color:#777;text-align:center}
+ul.chap{list-style:none;padding:0}ul.chap li{margin:0}
+ul.chap a{display:flex;gap:14px;padding:10px 6px;border-bottom:1px solid var(--clair);color:inherit;text-decoration:none}
+ul.chap a:hover{background:#fff}ul.chap .n{color:var(--fonce);min-width:2em;text-align:right}
+h2{font-variant:small-caps;letter-spacing:.06em;color:var(--fonce);font-weight:normal;font-size:20px;border-bottom:1px solid var(--fonce);margin-top:26px}
+</style></head><body><main>
+<header><div class="surtitre">Physique-Chimie Terminale · Quiz du chapitre 5</div>
+<h1>Cinétique : modélisation microscopique</h1>
+<div class="score" id="score"></div></header>
+<p>Clique sur une réponse : la correction s'affiche aussitôt. L'ordre des réponses change à chaque essai.</p>
+<div id="questions"></div>
+<div id="bilan"><div>Ton score</div><div class="gros" id="note"></div><p id="conseil"></p>
+<div class="actions"><button onclick="afficher();window.scrollTo(0,0)">Recommencer</button><a class="sec" href="ch04.html">← Chapitre 4</a><a class="sec" href="index.html">Tous les chapitres</a><a class="sec" href="ch06.html">Chapitre 6 →</a></div></div>
+<footer>Quiz associé au livre « Physique-Chimie Terminale spécialité — Formulaire &amp; fiches réflexes ».</footer>
+</main>
+<script>const DATA=[{"q": "Dans un mécanisme réactionnel, une flèche courbe part…", "o": ["d'un site accepteur vers un site donneur", "d'un site donneur vers un site accepteur", "d'un atome d'hydrogène", "d'une charge positive"], "c": 1, "e": "Elle représente le déplacement d'un doublet d'électrons du donneur vers l'accepteur."}, {"q": "Un site donneur de doublet d'électrons est par exemple…", "o": ["un doublet non liant ou une liaison multiple", "un atome de carbone δ+", "un ion H⁺", "un cation métallique"], "c": 0, "e": "Zones riches en électrons : doublets non liants, liaisons doubles, charges négatives."}, {"q": "Un intermédiaire réactionnel est une espèce…", "o": ["présente dans l'équation bilan", "formée puis consommée au cours du mécanisme", "qui catalyse la réaction", "spectatrice"], "c": 1, "e": "Il n'apparaît pas dans l'équation bilan."}, {"q": "Dans la liaison C–O d'un alcool, l'atome de carbone porte…", "o": ["une charge partielle δ−", "une charge partielle δ+", "aucune charge", "une charge entière +1"], "c": 1, "e": "O est plus électronégatif que C : C est δ+ (site accepteur)."}, {"q": "Augmenter la concentration d'un réactif augmente la vitesse car…", "o": ["l'énergie d'activation diminue", "la fréquence des chocs efficaces augmente", "l'état final change", "la température augmente"], "c": 1, "e": "Interprétation microscopique : plus d'entités, plus de chocs par unité de temps."}, {"q": "Un catalyseur agit en…", "o": ["augmentant la température", "proposant un mécanisme avec une énergie d'activation plus faible", "modifiant les produits", "augmentant la quantité de réactifs"], "c": 1, "e": "Il offre un chemin réactionnel plus facile."}, {"q": "Un acte élémentaire est…", "o": ["une réaction se produisant en une seule étape à l'échelle microscopique", "l'équation bilan", "une réaction lente", "une réaction totale"], "c": 0, "e": "Le mécanisme est une suite d'actes élémentaires."}, {"q": "Dans l'estérification de Fischer, le catalyseur est…", "o": ["l'eau", "l'ion H⁺", "l'alcool", "l'ester"], "c": 1, "e": "H⁺ est consommé à la première étape et régénéré à la dernière."}, {"q": "Une élévation de température accélère une réaction car…", "o": ["les entités sont moins nombreuses", "plus de chocs ont une énergie suffisante (chocs efficaces)", "le volume diminue", "la réaction devient totale"], "c": 1, "e": "L'agitation thermique augmente l'énergie des chocs."}, {"q": "Quelle espèce est un bon site donneur de doublet ?", "o": ["H⁺", "l'oxygène de l'eau H₂O", "Na⁺", "un carbone lié à un halogène"], "c": 1, "e": "L'oxygène de l'eau porte deux doublets non liants."}];
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let repondu=0,juste=0;
+function afficher(){
+  const zone=document.getElementById('questions');zone.innerHTML='';repondu=0;juste=0;
+  document.getElementById('bilan').style.display='none';maj();
+  DATA.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML='<div class="num">Question '+(i+1)+'</div><div class="enonce"></div>';
+    d.querySelector('.enonce').textContent=q.q;
+    melange(q.o.map((t,k)=>({t,k}))).forEach(o=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=o.t;
+      b.onclick=()=>{
+        if(d.dataset.fait)return;d.dataset.fait=1;repondu++;
+        const bon=o.k===q.c;if(bon)juste++;
+        d.classList.add(bon?'ok':'ko');
+        d.querySelectorAll('button.opt').forEach(x=>{x.disabled=true;});
+        b.classList.add(bon?'bonne':'fausse');
+        if(!bon)[...d.querySelectorAll('button.opt')].find(x=>x.textContent===q.o[q.c]).classList.add('bonne');
+        maj();
+      };
+      d.appendChild(b);
+    });
+    const e=document.createElement('div');e.className='expl';
+    e.innerHTML='<span class="verdict"></span> ';e.appendChild(document.createTextNode(q.e));
+    d.appendChild(e);
+    d.querySelector('.verdict').textContent='';
+    zone.appendChild(d);
+  });
+}
+function maj(){
+  document.querySelectorAll('.q').forEach(d=>{const v=d.querySelector('.verdict');if(v)v.textContent=d.classList.contains('ok')?'Exact.':(d.classList.contains('ko')?'Non.':'');});
+  document.getElementById('score').textContent=repondu+' / '+DATA.length+' répondues · '+juste+' juste'+(juste>1?'s':'');
+  if(repondu===DATA.length){
+    const b=document.getElementById('bilan');b.style.display='block';
+    document.getElementById('note').textContent=juste+' / '+DATA.length;
+    document.getElementById('conseil').textContent=juste>=9?'Excellent : chapitre maîtrisé.':juste>=7?'Bien : relis les questions manquées dans la fiche réflexes.':juste>=5?'À consolider : reprends les formules et les pièges du chapitre.':'Reprends le chapitre (formules, méthodes), puis refais le quiz.';
+    b.scrollIntoView({behavior:'smooth'});
+  }
+}
+document.addEventListener('DOMContentLoaded',afficher);
+</script>
+</body></html>

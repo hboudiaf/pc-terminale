@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz — Chapitre 2 : Analyse d&#x27;un système par des méthodes physiques</title>
+<style>
+:root{--fonce:#182c54;--clair:#dbe2ee;--fond:#f7f7f5;--ok:#1f7a4d;--ko:#a32828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:#1d1d1d;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;font-size:18px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+header{border-bottom:2px solid var(--fonce);margin-bottom:18px;padding-bottom:10px}
+.surtitre{font-variant:small-caps;letter-spacing:.08em;color:#666;font-size:15px}
+h1{color:var(--fonce);font-weight:normal;font-size:30px;margin:4px 0}
+.score{font-variant:small-caps;letter-spacing:.05em;color:var(--fonce);font-size:16px}
+.q{background:#fff;border-left:3px solid var(--clair);padding:14px 16px;margin:16px 0;border-radius:2px}
+.q.ok{border-left-color:var(--ok)}.q.ko{border-left-color:var(--ko)}
+.num{font-variant:small-caps;color:var(--fonce);letter-spacing:.06em}
+.enonce{margin:4px 0 10px}
+button.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;background:#fff;border:1px solid #c9ced8;border-radius:4px;padding:10px 12px;margin:6px 0;cursor:pointer;color:inherit}
+button.opt:hover:not(:disabled){border-color:var(--fonce);background:#f1f4f9}
+button.opt:disabled{cursor:default}
+button.opt.bonne{border-color:var(--ok);background:#e6f3ec;font-weight:bold}
+button.opt.fausse{border-color:var(--ko);background:#f7e4e4;text-decoration:line-through}
+.expl{display:none;margin-top:8px;font-size:16px;color:#333}
+.q.ok .expl,.q.ko .expl{display:block}
+.verdict{font-weight:bold}.q.ok .verdict{color:var(--ok)}.q.ko .verdict{color:var(--ko)}
+#bilan{display:none;background:#fff;border-top:2px solid var(--fonce);border-bottom:1px solid var(--fonce);padding:16px;margin-top:24px;text-align:center}
+#bilan .gros{font-size:34px;color:var(--fonce)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.actions a,.actions button{font:inherit;font-size:16px;color:#fff;background:var(--fonce);border:0;border-radius:4px;padding:9px 16px;text-decoration:none;cursor:pointer}
+.actions a.sec{background:#fff;color:var(--fonce);border:1px solid var(--fonce)}
+footer{margin-top:34px;font-size:14px;color:#777;text-align:center}
+ul.chap{list-style:none;padding:0}ul.chap li{margin:0}
+ul.chap a{display:flex;gap:14px;padding:10px 6px;border-bottom:1px solid var(--clair);color:inherit;text-decoration:none}
+ul.chap a:hover{background:#fff}ul.chap .n{color:var(--fonce);min-width:2em;text-align:right}
+h2{font-variant:small-caps;letter-spacing:.06em;color:var(--fonce);font-weight:normal;font-size:20px;border-bottom:1px solid var(--fonce);margin-top:26px}
+</style></head><body><main>
+<header><div class="surtitre">Physique-Chimie Terminale · Quiz du chapitre 2</div>
+<h1>Analyse d&#x27;un système par des méthodes physiques</h1>
+<div class="score" id="score"></div></header>
+<p>Clique sur une réponse : la correction s'affiche aussitôt. L'ordre des réponses change à chaque essai.</p>
+<div id="questions"></div>
+<div id="bilan"><div>Ton score</div><div class="gros" id="note"></div><p id="conseil"></p>
+<div class="actions"><button onclick="afficher();window.scrollTo(0,0)">Recommencer</button><a class="sec" href="ch01.html">← Chapitre 1</a><a class="sec" href="index.html">Tous les chapitres</a><a class="sec" href="ch03.html">Chapitre 3 →</a></div></div>
+<footer>Quiz associé au livre « Physique-Chimie Terminale spécialité — Formulaire &amp; fiches réflexes ».</footer>
+</main>
+<script>const DATA=[{"q": "La loi de Beer-Lambert s'écrit…", "o": ["A = k / C", "A = k × C", "A = C / ℓ", "A = log C"], "c": 1, "e": "A = k × C (avec k = ε ℓ) : l'absorbance est proportionnelle à la concentration."}, {"q": "Une solution absorbe surtout dans le rouge. Elle paraît…", "o": ["rouge", "jaune", "bleu-vert (cyan)", "incolore"], "c": 2, "e": "La couleur perçue est la couleur complémentaire de celle absorbée."}, {"q": "Pour réaliser une courbe d'étalonnage en spectrophotométrie, on règle la longueur d'onde à…", "o": ["λ quelconque", "λ du maximum d'absorption", "λ = 800 nm", "λ du minimum d'absorption"], "c": 1, "e": "Au maximum d'absorption, la mesure est la plus sensible et la plus précise."}, {"q": "En spectroscopie IR, la bande large vers 3200–3400 cm⁻¹ est caractéristique…", "o": ["de la liaison C=O", "de la liaison O–H d'un alcool (liée)", "de la liaison C–H", "de la liaison C=C"], "c": 1, "e": "O–H alcool lié : bande large et intense vers 3200–3400 cm⁻¹."}, {"q": "La bande fine et intense vers 1700 cm⁻¹ en IR signale…", "o": ["une liaison C=O", "une liaison O–H", "une liaison N–H", "une liaison C–C"], "c": 0, "e": "C=O : bande fine et intense entre 1650 et 1750 cm⁻¹."}, {"q": "La conductivité σ d'une solution ionique diluée est…", "o": ["indépendante des ions", "proportionnelle aux concentrations des ions", "toujours nulle", "inversement proportionnelle à la concentration"], "c": 1, "e": "Loi de Kohlrausch : σ = Σ λᵢ [Xᵢ]."}, {"q": "Dans la loi de Kohlrausch, les concentrations s'expriment en…", "o": ["mol·L⁻¹", "mol·m⁻³", "g·L⁻¹", "mmol·L⁻¹"], "c": 1, "e": "σ en S·m⁻¹ et λ en S·m²·mol⁻¹ imposent des concentrations en mol·m⁻³ (1 mol·L⁻¹ = 1000 mol·m⁻³)."}, {"q": "La loi de Beer-Lambert n'est valable que…", "o": ["pour des solutions concentrées", "pour des solutions diluées", "dans l'infrarouge", "pour des solutions incolores"], "c": 1, "e": "Aux fortes concentrations, A n'est plus proportionnelle à C."}, {"q": "L'équation d'état des gaz parfaits s'écrit…", "o": ["pV = nRT", "p = nRTV", "pT = nRV", "V = pnRT"], "c": 0, "e": "pV = nRT avec p en Pa, V en m³, T en K."}, {"q": "Une absorbance A = 0,60 est mesurée ; la droite d'étalonnage a pour équation A = 300 × C (C en mol·L⁻¹). C vaut…", "o": ["2,0 × 10⁻³ mol·L⁻¹", "180 mol·L⁻¹", "5,0 × 10² mol·L⁻¹", "0,20 mol·L⁻¹"], "c": 0, "e": "C = A / 300 = 0,60 / 300 = 2,0 × 10⁻³ mol·L⁻¹."}];
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let repondu=0,juste=0;
+function afficher(){
+  const zone=document.getElementById('questions');zone.innerHTML='';repondu=0;juste=0;
+  document.getElementById('bilan').style.display='none';maj();
+  DATA.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML='<div class="num">Question '+(i+1)+'</div><div class="enonce"></div>';
+    d.querySelector('.enonce').textContent=q.q;
+    melange(q.o.map((t,k)=>({t,k}))).forEach(o=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=o.t;
+      b.onclick=()=>{
+        if(d.dataset.fait)return;d.dataset.fait=1;repondu++;
+        const bon=o.k===q.c;if(bon)juste++;
+        d.classList.add(bon?'ok':'ko');
+        d.querySelectorAll('button.opt').forEach(x=>{x.disabled=true;});
+        b.classList.add(bon?'bonne':'fausse');
+        if(!bon)[...d.querySelectorAll('button.opt')].find(x=>x.textContent===q.o[q.c]).classList.add('bonne');
+        maj();
+      };
+      d.appendChild(b);
+    });
+    const e=document.createElement('div');e.className='expl';
+    e.innerHTML='<span class="verdict"></span> ';e.appendChild(document.createTextNode(q.e));
+    d.appendChild(e);
+    d.querySelector('.verdict').textContent='';
+    zone.appendChild(d);
+  });
+}
+function maj(){
+  document.querySelectorAll('.q').forEach(d=>{const v=d.querySelector('.verdict');if(v)v.textContent=d.classList.contains('ok')?'Exact.':(d.classList.contains('ko')?'Non.':'');});
+  document.getElementById('score').textContent=repondu+' / '+DATA.length+' répondues · '+juste+' juste'+(juste>1?'s':'');
+  if(repondu===DATA.length){
+    const b=document.getElementById('bilan');b.style.display='block';
+    document.getElementById('note').textContent=juste+' / '+DATA.length;
+    document.getElementById('conseil').textContent=juste>=9?'Excellent : chapitre maîtrisé.':juste>=7?'Bien : relis les questions manquées dans la fiche réflexes.':juste>=5?'À consolider : reprends les formules et les pièges du chapitre.':'Reprends le chapitre (formules, méthodes), puis refais le quiz.';
+    b.scrollIntoView({behavior:'smooth'});
+  }
+}
+document.addEventListener('DOMContentLoaded',afficher);
+</script>
+</body></html>

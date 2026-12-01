@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz — Chapitre 3 : Méthodes chimiques d&#x27;analyse : dilutions et titrages</title>
+<style>
+:root{--fonce:#182c54;--clair:#dbe2ee;--fond:#f7f7f5;--ok:#1f7a4d;--ko:#a32828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:#1d1d1d;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;font-size:18px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+header{border-bottom:2px solid var(--fonce);margin-bottom:18px;padding-bottom:10px}
+.surtitre{font-variant:small-caps;letter-spacing:.08em;color:#666;font-size:15px}
+h1{color:var(--fonce);font-weight:normal;font-size:30px;margin:4px 0}
+.score{font-variant:small-caps;letter-spacing:.05em;color:var(--fonce);font-size:16px}
+.q{background:#fff;border-left:3px solid var(--clair);padding:14px 16px;margin:16px 0;border-radius:2px}
+.q.ok{border-left-color:var(--ok)}.q.ko{border-left-color:var(--ko)}
+.num{font-variant:small-caps;color:var(--fonce);letter-spacing:.06em}
+.enonce{margin:4px 0 10px}
+button.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;background:#fff;border:1px solid #c9ced8;border-radius:4px;padding:10px 12px;margin:6px 0;cursor:pointer;color:inherit}
+button.opt:hover:not(:disabled){border-color:var(--fonce);background:#f1f4f9}
+button.opt:disabled{cursor:default}
+button.opt.bonne{border-color:var(--ok);background:#e6f3ec;font-weight:bold}
+button.opt.fausse{border-color:var(--ko);background:#f7e4e4;text-decoration:line-through}
+.expl{display:none;margin-top:8px;font-size:16px;color:#333}
+.q.ok .expl,.q.ko .expl{display:block}
+.verdict{font-weight:bold}.q.ok .verdict{color:var(--ok)}.q.ko .verdict{color:var(--ko)}
+#bilan{display:none;background:#fff;border-top:2px solid var(--fonce);border-bottom:1px solid var(--fonce);padding:16px;margin-top:24px;text-align:center}
+#bilan .gros{font-size:34px;color:var(--fonce)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.actions a,.actions button{font:inherit;font-size:16px;color:#fff;background:var(--fonce);border:0;border-radius:4px;padding:9px 16px;text-decoration:none;cursor:pointer}
+.actions a.sec{background:#fff;color:var(--fonce);border:1px solid var(--fonce)}
+footer{margin-top:34px;font-size:14px;color:#777;text-align:center}
+ul.chap{list-style:none;padding:0}ul.chap li{margin:0}
+ul.chap a{display:flex;gap:14px;padding:10px 6px;border-bottom:1px solid var(--clair);color:inherit;text-decoration:none}
+ul.chap a:hover{background:#fff}ul.chap .n{color:var(--fonce);min-width:2em;text-align:right}
+h2{font-variant:small-caps;letter-spacing:.06em;color:var(--fonce);font-weight:normal;font-size:20px;border-bottom:1px solid var(--fonce);margin-top:26px}
+</style></head><body><main>
+<header><div class="surtitre">Physique-Chimie Terminale · Quiz du chapitre 3</div>
+<h1>Méthodes chimiques d&#x27;analyse : dilutions et titrages</h1>
+<div class="score" id="score"></div></header>
+<p>Clique sur une réponse : la correction s'affiche aussitôt. L'ordre des réponses change à chaque essai.</p>
+<div id="questions"></div>
+<div id="bilan"><div>Ton score</div><div class="gros" id="note"></div><p id="conseil"></p>
+<div class="actions"><button onclick="afficher();window.scrollTo(0,0)">Recommencer</button><a class="sec" href="ch02.html">← Chapitre 2</a><a class="sec" href="index.html">Tous les chapitres</a><a class="sec" href="ch04.html">Chapitre 4 →</a></div></div>
+<footer>Quiz associé au livre « Physique-Chimie Terminale spécialité — Formulaire &amp; fiches réflexes ».</footer>
+</main>
+<script>const DATA=[{"q": "Lors d'une dilution, ce qui se conserve est…", "o": ["la concentration", "le volume", "la quantité de matière de soluté", "la masse de solution"], "c": 2, "e": "On ajoute seulement du solvant : n se conserve, donc C_mère × V_mère = C_fille × V_fille."}, {"q": "Pour préparer 100,0 mL d'une solution 10 fois moins concentrée, on prélève…", "o": ["1,0 mL", "10,0 mL", "90,0 mL", "100,0 mL"], "c": 1, "e": "V_mère = V_fille / F = 100,0 / 10 = 10,0 mL (pipette jaugée)."}, {"q": "La verrerie adaptée pour prélever précisément le volume de solution mère est…", "o": ["une éprouvette graduée", "un bécher", "une pipette jaugée", "un erlenmeyer"], "c": 2, "e": "La pipette jaugée est la verrerie de précision pour prélever un volume donné."}, {"q": "À l'équivalence d'un titrage…", "o": ["le pH vaut 7", "les réactifs ont été introduits dans les proportions stœchiométriques", "la réaction s'arrête", "le titrant est limitant"], "c": 1, "e": "Définition de l'équivalence : changement de réactif limitant, proportions stœchiométriques."}, {"q": "Une réaction support de titrage doit être…", "o": ["lente et totale", "rapide, totale et unique", "lente et limitée", "endothermique"], "c": 1, "e": "Rapide, totale et unique : sinon le résultat du titrage est faux."}, {"q": "Pour la réaction a A + b B → …, à l'équivalence on a…", "o": ["n(A)/a = n(B)/b", "n(A) = n(B)", "a·n(A) = b·n(B)", "n(A) + n(B) = 0"], "c": 0, "e": "Proportions stœchiométriques : n_A,0 / a = n_B,versé / b."}, {"q": "Avec la méthode des tangentes parallèles, on repère…", "o": ["le pKa", "le point d'équivalence", "la demi-équivalence seulement", "la conductivité"], "c": 1, "e": "Les tangentes parallèles de part et d'autre du saut de pH permettent de repérer le point d'équivalence."}, {"q": "Un titrage conductimétrique se repère…", "o": ["au saut de pH", "à la rupture de pente de σ = f(V)", "au changement de couleur uniquement", "au maximum d'absorbance"], "c": 1, "e": "Les pentes changent à l'équivalence ; on lit V_E à l'intersection des deux droites."}, {"q": "Un indicateur coloré convient à un titrage si…", "o": ["sa zone de virage contient le pH à l'équivalence", "son pKa vaut 7", "il est incolore", "il réagit avec le titrant"], "c": 0, "e": "La zone de virage doit contenir le pH à l'équivalence."}, {"q": "On titre 20,0 mL d'acide par de la soude à 0,10 mol·L⁻¹ ; V_E = 12,0 mL. La concentration de l'acide est…", "o": ["0,060 mol·L⁻¹", "0,17 mol·L⁻¹", "0,12 mol·L⁻¹", "0,24 mol·L⁻¹"], "c": 0, "e": "C_A = C_B V_E / V_A = 0,10 × 12,0 / 20,0 = 0,060 mol·L⁻¹."}];
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let repondu=0,juste=0;
+function afficher(){
+  const zone=document.getElementById('questions');zone.innerHTML='';repondu=0;juste=0;
+  document.getElementById('bilan').style.display='none';maj();
+  DATA.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML='<div class="num">Question '+(i+1)+'</div><div class="enonce"></div>';
+    d.querySelector('.enonce').textContent=q.q;
+    melange(q.o.map((t,k)=>({t,k}))).forEach(o=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=o.t;
+      b.onclick=()=>{
+        if(d.dataset.fait)return;d.dataset.fait=1;repondu++;
+        const bon=o.k===q.c;if(bon)juste++;
+        d.classList.add(bon?'ok':'ko');
+        d.querySelectorAll('button.opt').forEach(x=>{x.disabled=true;});
+        b.classList.add(bon?'bonne':'fausse');
+        if(!bon)[...d.querySelectorAll('button.opt')].find(x=>x.textContent===q.o[q.c]).classList.add('bonne');
+        maj();
+      };
+      d.appendChild(b);
+    });
+    const e=document.createElement('div');e.className='expl';
+    e.innerHTML='<span class="verdict"></span> ';e.appendChild(document.createTextNode(q.e));
+    d.appendChild(e);
+    d.querySelector('.verdict').textContent='';
+    zone.appendChild(d);
+  });
+}
+function maj(){
+  document.querySelectorAll('.q').forEach(d=>{const v=d.querySelector('.verdict');if(v)v.textContent=d.classList.contains('ok')?'Exact.':(d.classList.contains('ko')?'Non.':'');});
+  document.getElementById('score').textContent=repondu+' / '+DATA.length+' répondues · '+juste+' juste'+(juste>1?'s':'');
+  if(repondu===DATA.length){
+    const b=document.getElementById('bilan');b.style.display='block';
+    document.getElementById('note').textContent=juste+' / '+DATA.length;
+    document.getElementById('conseil').textContent=juste>=9?'Excellent : chapitre maîtrisé.':juste>=7?'Bien : relis les questions manquées dans la fiche réflexes.':juste>=5?'À consolider : reprends les formules et les pièges du chapitre.':'Reprends le chapitre (formules, méthodes), puis refais le quiz.';
+    b.scrollIntoView({behavior:'smooth'});
+  }
+}
+document.addEventListener('DOMContentLoaded',afficher);
+</script>
+</body></html>

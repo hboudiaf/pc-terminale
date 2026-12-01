@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz — Chapitre 20 : La lumière : un flux de photons</title>
+<style>
+:root{--fonce:#182c54;--clair:#dbe2ee;--fond:#f7f7f5;--ok:#1f7a4d;--ko:#a32828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:#1d1d1d;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;font-size:18px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+header{border-bottom:2px solid var(--fonce);margin-bottom:18px;padding-bottom:10px}
+.surtitre{font-variant:small-caps;letter-spacing:.08em;color:#666;font-size:15px}
+h1{color:var(--fonce);font-weight:normal;font-size:30px;margin:4px 0}
+.score{font-variant:small-caps;letter-spacing:.05em;color:var(--fonce);font-size:16px}
+.q{background:#fff;border-left:3px solid var(--clair);padding:14px 16px;margin:16px 0;border-radius:2px}
+.q.ok{border-left-color:var(--ok)}.q.ko{border-left-color:var(--ko)}
+.num{font-variant:small-caps;color:var(--fonce);letter-spacing:.06em}
+.enonce{margin:4px 0 10px}
+button.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;background:#fff;border:1px solid #c9ced8;border-radius:4px;padding:10px 12px;margin:6px 0;cursor:pointer;color:inherit}
+button.opt:hover:not(:disabled){border-color:var(--fonce);background:#f1f4f9}
+button.opt:disabled{cursor:default}
+button.opt.bonne{border-color:var(--ok);background:#e6f3ec;font-weight:bold}
+button.opt.fausse{border-color:var(--ko);background:#f7e4e4;text-decoration:line-through}
+.expl{display:none;margin-top:8px;font-size:16px;color:#333}
+.q.ok .expl,.q.ko .expl{display:block}
+.verdict{font-weight:bold}.q.ok .verdict{color:var(--ok)}.q.ko .verdict{color:var(--ko)}
+#bilan{display:none;background:#fff;border-top:2px solid var(--fonce);border-bottom:1px solid var(--fonce);padding:16px;margin-top:24px;text-align:center}
+#bilan .gros{font-size:34px;color:var(--fonce)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.actions a,.actions button{font:inherit;font-size:16px;color:#fff;background:var(--fonce);border:0;border-radius:4px;padding:9px 16px;text-decoration:none;cursor:pointer}
+.actions a.sec{background:#fff;color:var(--fonce);border:1px solid var(--fonce)}
+footer{margin-top:34px;font-size:14px;color:#777;text-align:center}
+ul.chap{list-style:none;padding:0}ul.chap li{margin:0}
+ul.chap a{display:flex;gap:14px;padding:10px 6px;border-bottom:1px solid var(--clair);color:inherit;text-decoration:none}
+ul.chap a:hover{background:#fff}ul.chap .n{color:var(--fonce);min-width:2em;text-align:right}
+h2{font-variant:small-caps;letter-spacing:.06em;color:var(--fonce);font-weight:normal;font-size:20px;border-bottom:1px solid var(--fonce);margin-top:26px}
+</style></head><body><main>
+<header><div class="surtitre">Physique-Chimie Terminale · Quiz du chapitre 20</div>
+<h1>La lumière : un flux de photons</h1>
+<div class="score" id="score"></div></header>
+<p>Clique sur une réponse : la correction s'affiche aussitôt. L'ordre des réponses change à chaque essai.</p>
+<div id="questions"></div>
+<div id="bilan"><div>Ton score</div><div class="gros" id="note"></div><p id="conseil"></p>
+<div class="actions"><button onclick="afficher();window.scrollTo(0,0)">Recommencer</button><a class="sec" href="ch19.html">← Chapitre 19</a><a class="sec" href="index.html">Tous les chapitres</a><a class="sec" href="ch21.html">Chapitre 21 →</a></div></div>
+<footer>Quiz associé au livre « Physique-Chimie Terminale spécialité — Formulaire &amp; fiches réflexes ».</footer>
+</main>
+<script>const DATA=[{"q": "L'énergie d'un photon vaut…", "o": ["E = h ν = h c / λ", "E = h λ", "E = c / λ", "E = h / ν"], "c": 0, "e": "h = 6,63 × 10⁻³⁴ J·s."}, {"q": "Plus la longueur d'onde est courte, plus l'énergie du photon est…", "o": ["petite", "grande", "constante", "nulle"], "c": 1, "e": "E inversement proportionnelle à λ."}, {"q": "L'effet photoélectrique ne se produit que si…", "o": ["l'intensité lumineuse est assez grande", "l'énergie d'un photon dépasse le travail d'extraction", "la lumière est rouge", "le métal est chaud"], "c": 1, "e": "Seuil en fréquence, quelle que soit l'intensité."}, {"q": "1 eV correspond à…", "o": ["1,6 × 10⁻¹⁹ J", "6,63 × 10⁻³⁴ J", "1 J", "3,0 × 10⁸ J"], "c": 0, "e": "Énergie d'un électron accéléré sous 1 V."}, {"q": "Le rendement d'une cellule photovoltaïque s'écrit…", "o": ["η = P_électrique / P_lumineuse", "η = P_lumineuse / P_électrique", "η = U I", "η = E S"], "c": 0, "e": "P_lumineuse = éclairement × surface."}, {"q": "L'effet photoélectrique est une preuve…", "o": ["du caractère ondulatoire de la lumière", "du caractère corpusculaire de la lumière", "de l'effet Doppler", "de la diffraction"], "c": 1, "e": "Einstein, 1905 : la lumière est formée de photons."}, {"q": "Un photon de λ = 500 nm a une énergie d'environ…", "o": ["4,0 × 10⁻¹⁹ J", "4,0 × 10⁻¹⁰ J", "1,0 × 10⁻³⁴ J", "2,5 × 10³ eV"], "c": 0, "e": "E = 6,63 × 10⁻³⁴ × 3,0 × 10⁸ / 5,0 × 10⁻⁷ ≈ 4,0 × 10⁻¹⁹ J (≈ 2,5 eV)."}, {"q": "Lors d'une transition d'un atome du niveau E₂ vers le niveau E₁ < E₂, …", "o": ["un photon d'énergie E₂ − E₁ est émis", "un photon est absorbé", "rien ne se passe", "un électron est éjecté"], "c": 0, "e": "Émission : h ν = E₂ − E₁."}, {"q": "Sur la caractéristique d'une cellule photovoltaïque, le point de puissance maximale se trouve…", "o": ["au point où U × I est maximal", "à I maximal (court-circuit)", "à U maximale (circuit ouvert)", "à l'origine"], "c": 0, "e": "En court-circuit ou en circuit ouvert, la puissance est nulle."}, {"q": "Un panneau de 1,5 m² reçoit 800 W·m⁻² et fournit 240 W. Son rendement est…", "o": ["20 %", "30 %", "15 %", "50 %"], "c": 0, "e": "η = 240 / (800 × 1,5) = 0,20."}];
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let repondu=0,juste=0;
+function afficher(){
+  const zone=document.getElementById('questions');zone.innerHTML='';repondu=0;juste=0;
+  document.getElementById('bilan').style.display='none';maj();
+  DATA.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML='<div class="num">Question '+(i+1)+'</div><div class="enonce"></div>';
+    d.querySelector('.enonce').textContent=q.q;
+    melange(q.o.map((t,k)=>({t,k}))).forEach(o=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=o.t;
+      b.onclick=()=>{
+        if(d.dataset.fait)return;d.dataset.fait=1;repondu++;
+        const bon=o.k===q.c;if(bon)juste++;
+        d.classList.add(bon?'ok':'ko');
+        d.querySelectorAll('button.opt').forEach(x=>{x.disabled=true;});
+        b.classList.add(bon?'bonne':'fausse');
+        if(!bon)[...d.querySelectorAll('button.opt')].find(x=>x.textContent===q.o[q.c]).classList.add('bonne');
+        maj();
+      };
+      d.appendChild(b);
+    });
+    const e=document.createElement('div');e.className='expl';
+    e.innerHTML='<span class="verdict"></span> ';e.appendChild(document.createTextNode(q.e));
+    d.appendChild(e);
+    d.querySelector('.verdict').textContent='';
+    zone.appendChild(d);
+  });
+}
+function maj(){
+  document.querySelectorAll('.q').forEach(d=>{const v=d.querySelector('.verdict');if(v)v.textContent=d.classList.contains('ok')?'Exact.':(d.classList.contains('ko')?'Non.':'');});
+  document.getElementById('score').textContent=repondu+' / '+DATA.length+' répondues · '+juste+' juste'+(juste>1?'s':'');
+  if(repondu===DATA.length){
+    const b=document.getElementById('bilan');b.style.display='block';
+    document.getElementById('note').textContent=juste+' / '+DATA.length;
+    document.getElementById('conseil').textContent=juste>=9?'Excellent : chapitre maîtrisé.':juste>=7?'Bien : relis les questions manquées dans la fiche réflexes.':juste>=5?'À consolider : reprends les formules et les pièges du chapitre.':'Reprends le chapitre (formules, méthodes), puis refais le quiz.';
+    b.scrollIntoView({behavior:'smooth'});
+  }
+}
+document.addEventListener('DOMContentLoaded',afficher);
+</script>
+</body></html>
