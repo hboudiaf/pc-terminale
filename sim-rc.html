@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charge et décharge d’un condensateur — Physique-Chimie Terminale</title><style>
+:root{--fonce:#182c54;--clair:#dbe2ee;--fond:#f7f7f5;--ok:#1f7a4d;--ko:#a32828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:#1d1d1d;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;font-size:18px;line-height:1.5}
+main{max-width:780px;margin:0 auto;padding:18px 14px 60px}
+header{border-bottom:2px solid var(--fonce);margin-bottom:14px;padding-bottom:10px}
+.surtitre{font-variant:small-caps;letter-spacing:.08em;color:#666;font-size:15px}
+h1{color:var(--fonce);font-weight:normal;font-size:29px;margin:4px 0}
+.score{font-variant:small-caps;letter-spacing:.05em;color:var(--fonce);font-size:16px}
+.barre{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.barre button,.barre a{font:inherit;font-size:15px;background:#fff;color:var(--fonce);border:1px solid #c3cad8;border-radius:16px;padding:4px 12px;cursor:pointer;text-decoration:none}
+.barre button.actif{background:var(--fonce);color:#fff;border-color:var(--fonce)}
+.etiq{font-size:14px;color:#666;align-self:center;margin-right:2px}
+.q{background:#fff;border-left:3px solid var(--clair);padding:14px 16px;margin:16px 0;border-radius:2px}
+.q.ok{border-left-color:var(--ok)}.q.ko{border-left-color:var(--ko)}
+.num{font-variant:small-caps;color:var(--fonce);letter-spacing:.05em;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.niv{color:#b07a00;letter-spacing:0;font-variant:normal;font-size:15px}.niv .vide{color:#ddd}
+.enonce{margin:4px 0 10px}
+svg.fig{width:100%;height:auto;background:#fff;margin:4px 0 8px}
+svg .grille{stroke:#e3e6ec;stroke-width:1}svg .axe{stroke:#333;stroke-width:1.4}
+svg .courbe{fill:none;stroke:#1f4e9a;stroke-width:2.4}svg .tir{fill:none;stroke:#b33;stroke-width:1.4;stroke-dasharray:6 4}
+svg .pt{fill:#1f4e9a}svg text{font-family:Georgia,serif}svg .gr{font-size:15px;fill:#444}svg .lab{font-size:16px;fill:#182c54;font-style:italic}
+button.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;background:#fff;border:1px solid #c9ced8;border-radius:4px;padding:10px 12px;margin:6px 0;cursor:pointer;color:inherit}
+button.opt:hover:not(:disabled){border-color:var(--fonce);background:#f1f4f9}
+button.opt:disabled{cursor:default}button.opt.choix{border-color:var(--fonce);background:#eef1f7}
+button.opt.bonne{border-color:var(--ok);background:#e6f3ec;font-weight:bold}
+button.opt.fausse{border-color:var(--ko);background:#f7e4e4;text-decoration:line-through}
+.saisie input{font:inherit;font-size:18px;width:11em;padding:7px 9px;border:1px solid #aab2c2;border-radius:4px}
+.saisie .unite{color:var(--fonce)}
+button.val{font:inherit;font-size:16px;background:var(--fonce);color:#fff;border:0;border-radius:4px;padding:8px 14px;cursor:pointer;margin-left:4px}
+button.val:disabled{opacity:.5;cursor:default}
+.aide{font-size:13px;color:#888;margin-top:4px}.err{color:var(--ko)}.sol{margin-top:6px;font-size:16px}
+ol.ordre{padding-left:24px}ol.ordre li{background:#f4f6fa;border:1px solid #d7dce6;border-radius:4px;margin:6px 0;padding:6px 8px}
+ol.ordre li>div{display:flex;align-items:center;gap:8px}ol.ordre li span.tx{flex:1}ol.ordre li span.fl{display:flex;flex-direction:column;gap:3px}ol.ordre li span.fl button{font-size:15px;padding:2px 9px;border:1px solid #c3cad8;background:#fff;border-radius:3px;cursor:pointer}
+.expl{display:none;margin-top:8px;font-size:16px;color:#333}
+.q.ok .expl,.q.ko .expl{display:block}
+.verdict{font-weight:bold}.q.ok .verdict{color:var(--ok)}.q.ko .verdict{color:var(--ko)}
+.cible{color:#7a2a2a}.q.ok .cible{color:#8a6000}
+#bilan{display:none;background:#fff;border-top:2px solid var(--fonce);border-bottom:1px solid var(--fonce);padding:16px;margin-top:24px;text-align:center}
+#bilan .gros{font-size:34px;color:var(--fonce)}.petit{font-size:14px;color:#777}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.actions a,.actions button,#terminer{font:inherit;font-size:16px;color:#fff;background:var(--fonce);border:0;border-radius:4px;padding:9px 16px;text-decoration:none;cursor:pointer}
+.actions a.sec{background:#fff;color:var(--fonce);border:1px solid var(--fonce)}
+#terminer{display:none;margin:10px auto;}
+.info{color:#555;font-size:16px}
+footer{margin-top:34px;font-size:14px;color:#777;text-align:center}
+ul.chap{list-style:none;padding:0}
+ul.chap a{display:flex;gap:14px;padding:10px 6px;border-bottom:1px solid var(--clair);color:inherit;text-decoration:none;align-items:center}
+ul.chap a:hover{background:#fff}ul.chap .n{color:var(--fonce);min-width:2em;text-align:right}ul.chap .pc{margin-left:auto;font-size:14px;color:var(--ok);white-space:nowrap}
+.cartes{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:640px){.cartes{grid-template-columns:1fr 1fr}}
+.carte{display:block;background:#fff;border-left:3px solid var(--fonce);padding:12px 14px;color:inherit;text-decoration:none}
+.carte:hover{background:#f1f4f9}.carte b{color:var(--fonce)}.carte span{display:block;font-size:15px;color:#555}
+h2{font-variant:small-caps;letter-spacing:.06em;color:var(--fonce);font-weight:normal;font-size:20px;border-bottom:1px solid var(--fonce);margin-top:26px}
+
+.panneau{display:grid;grid-template-columns:1fr;gap:10px;background:#fff;border-left:3px solid var(--fonce);padding:12px 14px;margin:12px 0}
+@media(min-width:700px){.panneau{grid-template-columns:1fr 1fr}}
+.cur label{display:block;font-size:16px}.cur .nom{color:#333}.cur .val{color:var(--fonce)}
+.cur input{width:100%}
+select.opt{font:inherit;font-size:16px;padding:4px}
+.res{background:#fff;padding:10px 14px;margin:10px 0;border-top:1px solid var(--clair)}
+.res div{display:flex;justify-content:space-between;border-bottom:1px dotted #ddd;padding:3px 0;gap:10px}.res b{color:var(--fonce)}
+svg .note{font-size:15px;fill:#8a2020}svg .mk{fill:#b33a3a}
+.legende{font-size:15px;color:#444;margin:-4px 0 8px}.leg{margin-right:14px}.leg i{display:inline-block;width:18px;height:4px;margin-right:6px;vertical-align:middle}
+.obs{background:#fff;padding:10px 16px;margin:14px 0}.obs h3{margin:4px 0;font-variant:small-caps;color:var(--fonce);font-weight:normal}
+.cartes{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:640px){.cartes{grid-template-columns:1fr 1fr}}
+.carte{display:block;background:#fff;border-left:3px solid var(--fonce);padding:12px 14px;color:inherit;text-decoration:none}
+.carte:hover{background:#f1f4f9}.carte b{color:var(--fonce)}.carte span{display:block;font-size:15px;color:#555}
+nav.haut{font-size:15px;margin-bottom:6px}nav.haut a{color:var(--fonce)}
+canvas.bande{width:100%;height:60px;display:block;background:#000;margin:6px 0}
+</style></head><body><main>
+<nav class="haut"><a href="index.html">← Accueil</a> · <a href="simulations.html">Simulations</a> · <a href="python.html">Python</a></nav><header><div class="surtitre">Simulation interactive</div><h1>Charge et décharge d’un condensateur</h1></header>
+<p>Un condensateur de capacité C est chargé (ou déchargé) à travers une résistance R sous la tension E.</p>
+<div class="panneau"><div class="cur" data-id="E" data-label="Tension du générateur E =" data-min="1" data-max="12" data-step="0.5" data-val="6" data-unit="V" data-dec="1"></div><div class="cur" data-id="R" data-label="Résistance R =" data-min="1" data-max="100" data-step="1" data-val="10" data-unit="kΩ" data-dec="0"></div>
+<div class="cur" data-id="C" data-label="Capacité C =" data-min="100" data-max="2000" data-step="100" data-val="470" data-unit="µF" data-dec="0"></div><label>Phénomène : <select class="opt" id="mode"><option value="c">charge</option><option value="d">décharge</option></select></label></div>
+<div id="g1"></div><div id="g2"></div><div class="res" id="res"></div><div class="obs"><h3>À explorer</h3><ul><li>Repérez τ de deux façons : intersection de la tangente à l'origine avec l'asymptote, et date où u<sub>C</sub> = 0,63 E (charge) ou 0,37 E (décharge).</li><li>Doublez R, puis doublez C : comment varie la durée de la charge ?</li><li>Changez E : la durée de charge change-t-elle ?</li><li>L'intensité est maximale à t = 0 : pourquoi, alors que u<sub>C</sub> y est nulle ?</li></ul><p>Pour vous tester ensuite : <a href="ch21.html">quiz du chapitre 21</a>.</p></div>
+<footer>Ressources associées au livre « Physique-Chimie Terminale spécialité — Formulaire &amp; fiches réflexes » — Hamid BOUDIAF. Une question, une suggestion ? <a href="mailto:pc-terminale@proton.me">pc-terminale@proton.me</a></footer></main><script>/* Outils communs des simulations — aucun envoi de données */
+const fr = (x, d) => (x === null || !isFinite(x)) ? '—' : Number(x).toFixed(d).replace('.', ',').replace('-', '−');
+function nice(m){ const p = Math.pow(10, Math.floor(Math.log10(m/5))); for (const k of [1,2,2.5,5,10]) if (m/(k*p) <= 7) return k*p; return 10*p; }
+function fmtTick(v, st){ const d = Math.max(0, -Math.floor(Math.log10(st)+1e-9)); return fr(v, d); }
+const COUL = ['#1f4e9a', '#b33a3a', '#2e7d4f', '#b07a00', '#6a3d9a'];
+/* plot(svgId, {xmin,xmax,ymin,ymax,xl,yl,series:[{pts,color,dash,w,label}],hl:[{y,label}],vl:[{x,label}],marks:[{x,y,label}]}) */
+function plot(id, o){
+  const W = 640, H = 360, L = 64, R = 16, T = 18, B = 48;
+  const X = x => L + (x - o.xmin) / (o.xmax - o.xmin) * (W - L - R);
+  const Y = y => H - B - (y - o.ymin) / (o.ymax - o.ymin) * (H - T - B);
+  let s = '';
+  const sx = o.xstep || nice(o.xmax - o.xmin), sy = o.ystep || nice(o.ymax - o.ymin);
+  for (let x = Math.ceil(o.xmin/sx)*sx; x <= o.xmax + 1e-9; x += sx) s += `<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${H-B}" class="grille"/><text x="${X(x)}" y="${H-B+18}" class="gr" text-anchor="middle">${fmtTick(x, sx)}</text>`;
+  for (let y = Math.ceil(o.ymin/sy)*sy; y <= o.ymax + 1e-9; y += sy) s += `<line x1="${L}" y1="${Y(y)}" x2="${W-R}" y2="${Y(y)}" class="grille"/><text x="${L-6}" y="${Y(y)+5}" class="gr" text-anchor="end">${fmtTick(y, sy)}</text>`;
+  s += `<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" class="axe"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" class="axe"/>`;
+  s += `<text x="${W-R}" y="${H-8}" text-anchor="end" class="lab">${o.xl||''}</text><text x="${L+6}" y="${T+14}" class="lab">${o.yl||''}</text>`;
+  s += `<clipPath id="clip-${id}"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}"/></clipPath><g clip-path="url(#clip-${id})">`;
+  (o.hl||[]).forEach(h => { s += `<line x1="${L}" y1="${Y(h.y)}" x2="${W-R}" y2="${Y(h.y)}" class="tir"/>` + (h.label ? `<text x="${W-R-4}" y="${Y(h.y)-5}" text-anchor="end" class="note">${h.label}</text>` : ''); });
+  (o.vl||[]).forEach(v => { s += `<line x1="${X(v.x)}" y1="${T}" x2="${X(v.x)}" y2="${H-B}" class="tir"/>` + (v.label ? `<text x="${X(v.x)+5}" y="${T+30}" class="note">${v.label}</text>` : ''); });
+  (o.series||[]).forEach((se, k) => {
+    let d = ''; se.pts.forEach(p => { if (isFinite(p[1])) d += (d ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); });
+    s += `<path d="${d}" fill="none" stroke="${se.color||COUL[k]}" stroke-width="${se.w||2.6}" ${se.dash?'stroke-dasharray="7 5"':''}/>`;
+    if (se.dots) se.pts.forEach(p => s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${se.color||COUL[k]}"/>`);
+  });
+  (o.marks||[]).forEach(m => { s += `<circle cx="${X(m.x)}" cy="${Y(m.y)}" r="5" class="mk"/>` + (m.label ? `<text x="${X(m.x)+8}" y="${Y(m.y)-8}" class="note">${m.label}</text>` : ''); });
+  s += '</g>';
+  const leg = (o.series||[]).filter(se => se.label).map((se,k) => `<span class="leg"><i style="background:${se.color||COUL[k]}"></i>${se.label}</span>`).join('');
+  document.getElementById(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="fig">${s}</svg>` + (leg ? `<div class="legende">${leg}</div>` : '');
+}
+/* curseurs : <div class="cur" data-id="E" data-min data-max data-step data-val data-unit data-label data-dec> */
+const P = {};
+function curseurs(maj){
+  document.querySelectorAll('.cur').forEach(c => {
+    const id = c.dataset.id, dec = +(c.dataset.dec||0);
+    c.innerHTML = `<label><span class="nom">${c.dataset.label}</span> <b class="val"></b> ${c.dataset.unit||''}</label><input type="range" min="${c.dataset.min}" max="${c.dataset.max}" step="${c.dataset.step}" value="${c.dataset.val}">`;
+    const r = c.querySelector('input'), v = c.querySelector('.val');
+    const lire = () => { P[id] = +r.value; v.textContent = fr(P[id], dec); };
+    r.addEventListener('input', () => { lire(); maj(); }); lire();
+  });
+  document.querySelectorAll('select.opt, input.opt').forEach(s => s.addEventListener('change', maj));
+  maj();
+}
+function resultats(id, lignes){ document.getElementById(id).innerHTML = lignes.map(l => `<div><span>${l[0]}</span><b>${l[1]}</b></div>`).join(''); }
+
+function maj(){
+  const tau = P.R*1e3*P.C*1e-6, ch = document.getElementById('mode').value==='c', tm = 5*tau, n=300;
+  const u = [], i = [], tg = [];
+  for (let k=0;k<=n;k++){ const t=tm*k/n; const e=Math.exp(-t/tau); u.push([t, ch?P.E*(1-e):P.E*e]); i.push([t, (ch?1:-1)*P.E/(P.R*1e3)*e*1e3]); }
+  tg.push([0, ch?0:P.E], [tau, ch?P.E:0]);
+  plot('g1', {xmin:0,xmax:tm,ymin:0,ymax:P.E*1.15,xl:'t (s)',yl:'uC (V)',series:[{pts:u,label:'uC(t)'},{pts:tg,color:COUL[1],dash:1,w:1.6,label:'tangente à l’origine'}],
+    hl:[{y:ch?P.E:0,label:ch?'E':''}], vl:[{x:tau,label:'τ'}], marks:[{x:tau,y:ch?0.632*P.E:0.368*P.E,label:(ch?'0,63 E':'0,37 E')}]});
+  const im = P.E/(P.R*1e3)*1e3;
+  plot('g2', {xmin:0,xmax:tm,ymin:ch?0:-im*1.1,ymax:ch?im*1.1:0,xl:'t (s)',yl:'i (mA)',series:[{pts:i,color:COUL[2],label:'i(t)'}]});
+  resultats('res', [['Constante de temps τ = RC', fr(tau, tau<10?2:1)+' s'], ['Durée de charge (ou décharge) ≈ 5τ', fr(5*tau,1)+' s'],
+    ['Intensité à t = 0 : |i₀| = E/R', fr(im,2)+' mA'], ['Énergie stockée (chargé) ½ C E²', fr(0.5*P.C*1e-6*P.E*P.E*1e3,2)+' mJ']]);
+}
+curseurs(maj);</script></body></html>
